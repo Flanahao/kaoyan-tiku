@@ -78,11 +78,28 @@
       return null;
     }
 
+    function syncPoliticsMockExamState(visible) {
+      if (!window.PoliticsMockExam) return;
+      const active = Boolean(visible && curSubjectId === 'politics');
+      window.PoliticsMockExam.syncContext({
+        subjectId: active ? curSubjectId : '',
+        chapter: active ? getChapter() : null,
+        current: current,
+        switchTo: switchTo,
+        setSolutionVisible: function (show) {
+          showSolution = Boolean(show);
+          updateSolutionUI();
+        },
+        userStoragePrefix: userStoragePrefix
+      });
+    }
+
     function setPracticeSidebarVisible(visible) {
       const sidebar = document.getElementById('practiceSidebar') || document.querySelector('.sidebar-right');
       if (!sidebar) return;
       sidebar.hidden = !visible;
       sidebar.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      syncPoliticsMockExamState(visible);
     }
     window.setPracticeSidebarVisible = setPracticeSidebarVisible;
 
@@ -650,8 +667,15 @@
         dailyStudyWheelUndo: safeStorageGet(userStoragePrefix() + 'daily_study_wheel_undo_v1') || null,
         dailyMathWheel: safeStorageGet(userStoragePrefix() + 'daily_math_wheel_v1') || null,
         examResults: safeStorageGet(window.ExamResults.key(userStoragePrefix())) || null,
-        camp21State: safeStorageGet(userStoragePrefix() + 'kaoyan_camp21_state_v1') || null
+        camp21State: safeStorageGet(userStoragePrefix() + 'kaoyan_camp21_state_v1') || null,
+        noteImages: null
       };
+
+      if (!isSilentSnapshot && window.NotesImageStore && typeof window.NotesImageStore.exportAllImages === 'function') {
+        payload.noteImages = await window.NotesImageStore.exportAllImages();
+      } else {
+        delete payload.noteImages;
+      }
 
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
@@ -1063,6 +1087,9 @@
       }
       if (p && p.camp21State) {
         safeStorageSet(userStoragePrefix() + 'kaoyan_camp21_state_v1', typeof p.camp21State === 'string' ? p.camp21State : JSON.stringify(p.camp21State));
+      }
+      if (p && p.noteImages && window.NotesImageStore && typeof window.NotesImageStore.importAllImages === 'function') {
+        await window.NotesImageStore.importAllImages(p.noteImages, mode === 'overwrite');
       }
       if (window.KaoyanCamp21 && typeof window.KaoyanCamp21.render === 'function') {
         window.KaoyanCamp21.render();
@@ -3327,6 +3354,8 @@
       buildVisualRows(nav);
 
       renderSubSelectBar(curGroup);
+      const practiceSidebar = document.getElementById('practiceSidebar') || document.querySelector('.sidebar-right');
+      syncPoliticsMockExamState(!practiceSidebar || !practiceSidebar.hidden);
     }
 
     // ===== 根据 DOM 构建视觉行映射 =====
@@ -3715,6 +3744,10 @@
         window.PoliticsGrading.mount(card, q);
       }
 
+      if (curSubjectId === 'politics' && window.PoliticsMockExam) {
+        window.PoliticsMockExam.onRenderQuestion(card, q, idx, ch);
+      }
+
       // 只为政治肖1000题提供每个选项独立的个人文字备注。
       // 在既有选项点击监听和 PoliticsGrading.mount 之后挂载。
       if (curSubjectId === 'politics' && window.PoliticsChoiceNotes) {
@@ -3774,6 +3807,9 @@
       autoSaveNotes(); // 切题前保存未提交的笔记（当前仍是旧题，saveNote 用 current 定位正确）
       current = nextIdx;
       showSolution = defaultShowSolution;
+      if (curSubjectId === 'politics' && window.PoliticsMockExam && window.PoliticsMockExam.isExamRunning(currentChapterId)) {
+        showSolution = false;
+      }
 
       const base = getImgPath(nextIdx);
       const qImg = document.getElementById('questionImg');
@@ -3867,7 +3903,7 @@
     // 两次消毒：marked 默认放行内联 HTML（防 <img onerror> 等注入）；KaTeX \href 可能生成链接（防 javascript: 链接）
     function sanitizeNotesHtml(html) {
       if (typeof DOMPurify === 'undefined') return String(html).replace(/<[^>]*>/g, ''); // 无 DOMPurify 时兜底去标签
-      return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
+      return DOMPurify.sanitize(html, { ADD_ATTR: ['target', 'data-note-img', 'loading'] });
     }
     function hasExplicitNotesMathDelimiter(line) {
       var text = String(line || '').trim();
@@ -3887,8 +3923,8 @@
       var text = String(line || '').trim();
       if (!text || hasExplicitNotesMathDelimiter(text)) return false;
 
-      // Markdown 结构、HTML、代码围栏等不自动包装。
-      if (/^(?:#{1,6}\s|>|[-+*]\s|\d+[.)]\s|```|~~~|<[^>]+>)/.test(text)) {
+      // Markdown 结构、图片语法、HTML、代码围栏等不自动包装。
+      if (/^(?:#{1,6}\s|>|[-+*]\s|\d+[.)]\s|```|~~~|<[^>]+>|!\[[^\]]*\]\()/.test(text)) {
         return false;
       }
 
@@ -3997,6 +4033,11 @@
         // 3. Markdown -> HTML。
         var md = marked.parse(protectedMath.text, { breaks: true });
 
+        // 3.5 将 noteimg:// 占位解析为 data-note-img 与缓存图片 src，确保 DOMPurify 安全放行。
+        if (window.NotesImageStore && typeof window.NotesImageStore.resolveHtmlImages === 'function') {
+          md = window.NotesImageStore.resolveHtmlImages(md);
+        }
+
         // 4. 第一次消毒。
         html = sanitizeNotesHtml(md);
       } catch (e) {
@@ -4073,6 +4114,51 @@
       }
     }
 
+    function renderNotesIntoElement(el, src) {
+      if (!el) return;
+      el.innerHTML = renderNotesMarkdown(src || '');
+      if (window.NotesImageStore && typeof window.NotesImageStore.hydrateImages === 'function') {
+        window.NotesImageStore.hydrateImages(el);
+      }
+    }
+
+    function flashNoteImageStatus(msg) {
+      var el = document.getElementById('notesImgStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(flashNoteImageStatus._timer);
+      flashNoteImageStatus._timer = setTimeout(function () {
+        el.classList.remove('show');
+        el.textContent = '';
+      }, 2400);
+    }
+
+    async function appendNoteImagesToTextarea(files) {
+      if (!window.NotesImageStore || !files || !files.length) return;
+      const textarea = document.getElementById('notesTextarea');
+      if (!textarea) return;
+      flashNoteImageStatus('正在处理图片...');
+      try {
+        const snippets = [];
+        for (let i = 0; i < files.length; i++) {
+          const saved = await window.NotesImageStore.saveImageBlob(files[i]);
+          if (saved && saved.id) {
+            snippets.push('![笔记图片](noteimg://' + saved.id + ')');
+          }
+        }
+        if (!snippets.length) return;
+        window.NotesImageStore.insertMarkdownAtCursor(textarea, snippets.join('\n'));
+        notesDirty = true;
+        clearTimeout(notesPreviewTimer);
+        renderNotesIntoElement(document.getElementById('notesPreview'), textarea.value);
+        flashNoteImageStatus('✓ 已插入 ' + snippets.length + ' 张图片');
+      } catch (err) {
+        console.warn('[notes-image] insert failed:', err);
+        flashNoteImageStatus('⚠ 图片插入失败');
+      }
+    }
+
     // 编辑时右侧实时预览（防抖）
     var notesPreviewTimer = null;
     function updateNotesPreview() {
@@ -4080,7 +4166,7 @@
       notesPreviewTimer = setTimeout(function() {
         var preview = document.getElementById('notesPreview');
         var textarea = document.getElementById('notesTextarea');
-        if (preview) preview.innerHTML = renderNotesMarkdown(textarea ? textarea.value : '');
+        renderNotesIntoElement(preview, textarea ? textarea.value : '');
       }, 200);
     }
 
@@ -4091,8 +4177,10 @@
       if (duo) duo.style.display = 'none'; // 非编辑态隐藏双栏编辑区
       const render = document.getElementById('notesRender');
       render.style.display = '';
-      render.innerHTML = renderNotesMarkdown(hasNote || '');
+      renderNotesIntoElement(render, hasNote || '');
       document.getElementById('btnNoteEdit').style.display = '';
+      const btnImg = document.getElementById('btnNoteImg');
+      if (btnImg) btnImg.style.display = 'none';
       document.getElementById('btnNoteSave').style.display = 'none';
       document.getElementById('btnNoteCancel').style.display = 'none';
       document.getElementById('btnNoteDelete').style.display = hasNote ? '' : 'none';
@@ -4115,6 +4203,8 @@
       const duo = document.getElementById('notesDuo');
       const render = document.getElementById('notesRender');
       const btnEdit = document.getElementById('btnNoteEdit');
+      const btnImg = document.getElementById('btnNoteImg');
+      const imgInput = document.getElementById('noteImgInput');
       const btnSave = document.getElementById('btnNoteSave');
       const btnCancel = document.getElementById('btnNoteCancel');
       const btnDelete = document.getElementById('btnNoteDelete');
@@ -4125,6 +4215,7 @@
       duo.style.display = '';
       render.style.display = 'none';
       btnEdit.style.display = 'none';
+      if (btnImg) btnImg.style.display = '';
       btnSave.style.display = '';
       btnCancel.style.display = '';
       btnDelete.style.display = 'none';
@@ -4144,6 +4235,64 @@
           saveNote();
         }
       };
+      // 支持 Ctrl+V 直接粘贴剪贴板图片（仅含文本时保留原文本/LaTeX粘贴行为）
+      textarea.onpaste = function(e) {
+        if (!window.NotesImageStore) return;
+        const imgs = window.NotesImageStore.extractImagesFromClipboard(e.clipboardData);
+        if (!imgs.length) return;
+        e.preventDefault();
+        appendNoteImagesToTextarea(imgs);
+      };
+      // 支持拖拽图片文件到编辑区插入
+      duo.ondragover = function(e) {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') !== -1) {
+          e.preventDefault();
+          duo.classList.add('is-dragover');
+        }
+      };
+      duo.ondragleave = function(e) {
+        if (!duo.contains(e.relatedTarget)) {
+          duo.classList.remove('is-dragover');
+        }
+      };
+      duo.ondrop = function(e) {
+        duo.classList.remove('is-dragover');
+        if (!window.NotesImageStore || !e.dataTransfer) return;
+        const imgs = window.NotesImageStore.extractImagesFromFileList(e.dataTransfer.files);
+        if (!imgs.length) return;
+        e.preventDefault();
+        appendNoteImagesToTextarea(imgs);
+      };
+      if (btnImg && imgInput) {
+        btnImg.onclick = function() { imgInput.click(); };
+        imgInput.onchange = function() {
+          if (!window.NotesImageStore) return;
+          const imgs = window.NotesImageStore.extractImagesFromFileList(imgInput.files);
+          if (imgs.length) appendNoteImagesToTextarea(imgs);
+          imgInput.value = '';
+        };
+      }
+    }
+
+    // 浏览题目期间未点“编辑”时，直接按 Ctrl+V 粘贴截图也能自动进入编辑并插入图片
+    if (typeof document !== 'undefined' && !window._notesGlobalImagePasteBound) {
+      window._notesGlobalImagePasteBound = true;
+      document.addEventListener('paste', function(e) {
+        if (getWorkbenchView() !== 'practice') return;
+        const lb = document.getElementById('lightbox');
+        if (lb && lb.classList.contains('show')) return;
+        const active = document.activeElement;
+        if (active && active.id === 'notesTextarea') return;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
+        if (!window.NotesImageStore) return;
+        const imgs = window.NotesImageStore.extractImagesFromClipboard(e.clipboardData);
+        if (!imgs.length) return;
+        const ch = getValidPracticeChapter();
+        if (!ch) return;
+        e.preventDefault();
+        enterEditMode();
+        appendNoteImagesToTextarea(imgs);
+      });
     }
 
     function saveNote() {

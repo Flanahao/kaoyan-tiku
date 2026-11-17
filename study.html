@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/politics-grading.css?v=20261019a">
   <link rel="stylesheet" href="css/politics-text-highlighter.css?v=20261019hl1">
   <link rel="stylesheet" href="css/politics-choice-notes.css?v=20261019notes1">
+  <link rel="stylesheet" href="css/politics-mock-exam.css?v=20261117a">
   <link rel="stylesheet" href="css/camp21-plan.css?v=20261030v4">
   <script>if (new URLSearchParams(location.search).has('embeddedWheel')) document.documentElement.classList.add('wheel-embedded');</script>
   <script src="js/study-route-bootstrap.js?v=20260930a"></script>
@@ -424,16 +425,18 @@
                 <!-- Markdown + LaTeX 双栏笔记系统 -->
                 <div class="notes-section" id="notesSection">
                   <div class="notes-header">
-                    <span class="notes-title">笔记</span>
+                    <span class="notes-title">笔记<span class="notes-img-status" id="notesImgStatus" aria-live="polite"></span></span>
                     <div class="notes-actions">
                       <button id="btnNoteEdit">编辑</button>
+                      <button id="btnNoteImg" type="button" style="display:none" title="粘贴或上传图片（支持 Ctrl+V 直接粘贴截图及拖拽图片）">🖼 插入图片</button>
+                      <input id="noteImgInput" type="file" accept="image/*" multiple hidden>
                       <button id="btnNoteSave" class="btn-save" style="display:none">保存</button>
                       <button id="btnNoteCancel" style="display:none">取消</button>
                       <button id="btnNoteDelete">删除</button>
                     </div>
                   </div>
                   <div class="notes-duo" id="notesDuo" style="display:none">
-                    <textarea class="notes-textarea" id="notesTextarea" placeholder="支持 Markdown 与 LaTeX；独立公式可直接粘贴，也支持 $...$ / $$...$$ / \(...\) / \[...\]。Enter 保存 / Shift+Enter 换行"></textarea>
+                    <textarea class="notes-textarea" id="notesTextarea" placeholder="支持 Markdown、LaTeX 与 Ctrl+V 直接粘贴/拖拽图片；独立公式可直接粘贴，也支持 $...$ / $$...$$ / \(...\) / \[...\]。Enter 保存 / Shift+Enter 换行"></textarea>
                     <div class="notes-render notes-preview" id="notesPreview"></div>
                   </div>
                   <div class="notes-render" id="notesRender"></div>
@@ -1460,12 +1463,15 @@
   <script src="js/politics-chapters.js"></script>
   <script src="js/politics-real-chapters.js"></script>
   <script src="js/politics-mocks-chapters.js"></script>
-  <script src="js/chapters.js?v=20261027_xhy"></script>
+  <script src="js/politics-xiao8-chapters.js"></script>
+  <script src="js/chapters.js?v=20261117_xiao8"></script>
   <script src="js/exam-results.js?v=20261004a"></script>
   <script src="js/politics-grading.js?v=20261019a"></script>
   <script src="js/politics-text-highlighter.js?v=20261019hl1"></script>
   <script src="js/politics-choice-notes.js?v=20261019notes1"></script>
-  <script src="js/app.js?v=20261030xhy"></script>
+  <script src="js/politics-mock-exam.js?v=20261117a"></script>
+  <script src="js/notes-image-paste.js?v=20261117a"></script>
+  <script src="js/app.js?v=20261117_imgnotes"></script>
   <script src="js/daily-study-wheel.js?v=20261030xhy2"></script>
   <script src="js/daily-wrong-wheel.js?v=20261030xhy"></script>
   <script src="js/math-zhenti-wrong-wheel.js?v=20261003"></script>

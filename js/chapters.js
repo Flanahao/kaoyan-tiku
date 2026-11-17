@@ -537,27 +537,32 @@
       chapters: MATH_XUANTIAN_CHAPTERS
     });
 
-    // ===== 科目数据模型：考研政治（27肖1000 全量题库） =====
+    // ===== 科目数据模型：考研政治（27肖1000 / 历年真题 / 27模拟卷 全量题库） =====
+    function buildPoliticsLabels(ch) {
+      var labels = [];
+      var totalQ = ch.questions ? ch.questions.length : (ch.qCount || 0);
+      for (var i = 1; i <= totalQ; i++) {
+        var qObj = ch.questions && ch.questions[i - 1];
+        var prefix = (qObj && qObj.type === 'multi') ? '多' : '单';
+        labels.push(prefix + i);
+      }
+      return labels;
+    }
+
     var POLITICS_CHAPTERS = [];
     var politicsData = (typeof window !== 'undefined' && window.POLITICS_XIAO1000_DATA)
       ? window.POLITICS_XIAO1000_DATA
       : null;
     if (politicsData && Array.isArray(politicsData.chapters)) {
       POLITICS_CHAPTERS = politicsData.chapters.map(function (ch, idx) {
-        var labels = [];
-        var totalQ = ch.questions ? ch.questions.length : (ch.qCount || 0);
-        for (var i = 1; i <= totalQ; i++) {
-          var qObj = ch.questions && ch.questions[i - 1];
-          var prefix = (qObj && qObj.type === 'multi') ? '多' : '单';
-          labels.push(prefix + i);
-        }
+        var labels = buildPoliticsLabels(ch);
         return {
           id: 'pol_' + ch.code,
           code: ch.code,
           number: idx + 1,
           name: '27肖1000 - ' + ch.subject + ' - ' + ch.name,
           short: ch.name,
-          total: totalQ,
+          total: labels.length,
           cols: 5,
           wb: '27肖1000',
           subj: ch.subject,
@@ -573,20 +578,14 @@
       : null;
     if (politicsRealData && Array.isArray(politicsRealData.chapters)) {
       politicsRealData.chapters.forEach(function (ch, idx) {
-        var labels = [];
-        var totalQ = ch.questions ? ch.questions.length : (ch.qCount || 0);
-        for (var i = 1; i <= totalQ; i++) {
-          var qObj = ch.questions && ch.questions[i - 1];
-          var prefix = (qObj && qObj.type === 'multi') ? '多' : '单';
-          labels.push(prefix + i);
-        }
+        var labels = buildPoliticsLabels(ch);
         POLITICS_CHAPTERS.push({
           id: 'pol_real_' + ch.year,
           code: ch.code,
           number: 1000 + idx + 1,
           name: '历年真题 - ' + ch.year + '年真题',
           short: ch.year + '年真题',
-          total: totalQ,
+          total: labels.length,
           cols: 5,
           wb: '历年真题',
           subj: '历年真题',
@@ -597,27 +596,18 @@
       });
     }
 
-    // 27模拟卷（徐涛/腿姐/米鹏/新东方/余峰）
-    var politicsMocksData = (typeof window !== 'undefined' && window.POLITICS_MOCKS_DATA)
-      ? window.POLITICS_MOCKS_DATA
-      : null;
-    if (politicsMocksData && Array.isArray(politicsMocksData.chapters)) {
-      politicsMocksData.chapters.forEach(function (ch, idx) {
-        var labels = [];
-        var totalQ = ch.questions ? ch.questions.length : (ch.qCount || 0);
-        for (var i = 1; i <= totalQ; i++) {
-          var qObj = ch.questions && ch.questions[i - 1];
-          var prefix = (qObj && qObj.type === 'multi') ? '多' : '单';
-          labels.push(prefix + i);
-        }
+    function appendPoliticsMockChapters(mockData, numberBase) {
+      if (!mockData || !Array.isArray(mockData.chapters)) return;
+      mockData.chapters.forEach(function (ch, idx) {
+        var labels = buildPoliticsLabels(ch);
         var cleanBankCode = (ch.bank_code || ch.code || ('mock_' + idx)).replace(/[^a-zA-Z0-9_]/g, '_');
         POLITICS_CHAPTERS.push({
           id: 'pol_mock_' + cleanBankCode,
           code: ch.code,
-          number: 2000 + idx + 1,
+          number: numberBase + idx + 1,
           name: '27模拟卷 - ' + (ch.series || '名师模拟卷') + ' - ' + ch.name,
           short: ch.name,
-          total: totalQ,
+          total: labels.length,
           cols: 5,
           wb: '27模拟卷',
           subj: ch.series || '名师模拟卷',
@@ -628,6 +618,16 @@
       });
     }
 
+    // 27模拟卷（肖秀荣八套卷 / 徐涛 / 腿姐 / 米鹏 / 新东方 / 余峰）
+    appendPoliticsMockChapters(
+      typeof window !== 'undefined' ? window.POLITICS_XIAO8_DATA : null,
+      2100
+    );
+    appendPoliticsMockChapters(
+      typeof window !== 'undefined' ? window.POLITICS_MOCKS_DATA : null,
+      2000
+    );
+
     if (typeof window !== 'undefined') {
       window.POLITICS_CHAPTERS = POLITICS_CHAPTERS;
     }
@@ -635,7 +635,7 @@
     SUBJECTS.push({
       id: 'politics',
       name: '考研政治',
-      desc: '27肖1000 · 历年真题 · 27名师模拟卷 智能题库（单选/多选 · 独立批改 · 显示解析 · 五级掌握度 · 错题攻坚）',
+      desc: '27肖1000 · 历年真题 · 27模拟卷（含肖八）智能题库（单选/多选 · 独立批改 · 显示解析 · 五级掌握度 · 错题攻坚）',
       storageSuffix: 'pol',
       analyticsGroup: 'politics',
       initChapterId: POLITICS_CHAPTERS.length > 0 ? POLITICS_CHAPTERS[0].id : '',
@@ -649,7 +649,7 @@
       subjOrder: [
         '马原', '毛中特', '新思想', '史纲', '思修',
         '历年真题',
-        '徐涛十套卷', '腿姐八套卷', '米鹏六套卷', '新东方五套卷', '余峰六套卷'
+        '肖秀荣八套卷', '徐涛十套卷', '腿姐八套卷', '米鹏六套卷', '新东方五套卷', '余峰六套卷'
       ],
       classifyLabel: function (label) {
         return String(label).startsWith('多') ? '多选题' : '单选题';

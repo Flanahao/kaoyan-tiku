@@ -1,0 +1,609 @@
+/* 考研政治模考计时 · 自动判分 · 答题卡（右侧栏紧凑适配 + 深浅色主题） */
+
+/* 在政治刷题模式下适度收紧「进度」与「题号」卡片，为底部模考卡片腾出同屏空间 */
+.sidebar-right.politics-sidebar-compact #statsBlock {
+  padding: 8px 10px;
+}
+
+.sidebar-right.politics-sidebar-compact #statsBlock .chapter-label {
+  font-size: 11.5px;
+  margin-bottom: 3px;
+}
+
+.sidebar-right.politics-sidebar-compact .stats-bar-wrap {
+  height: 7px;
+  margin-bottom: 4px;
+}
+
+.sidebar-right.politics-sidebar-compact .stats-counts {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px 6px;
+  font-size: 10.5px;
+}
+
+.sidebar-right.politics-sidebar-compact #qnavContainer {
+  padding: 8px 10px !important;
+  margin-top: 8px !important;
+}
+
+.sidebar-right.politics-sidebar-compact #qnavContainer .qnav-label {
+  font-size: 11.5px;
+  margin: 0 0 3px;
+}
+
+.sidebar-right.politics-sidebar-compact #qnav {
+  gap: 4px;
+  margin: 2px auto 0;
+}
+
+.sidebar-right.politics-sidebar-compact #qnav .section-header {
+  font-size: 11px;
+  margin-top: 4px;
+  margin-bottom: 1px;
+  padding: 1px 2px;
+}
+
+.sidebar-right.politics-sidebar-compact #qnav button {
+  min-height: 23px;
+  font-size: 11px;
+  border-radius: 7px;
+  padding: 1px;
+}
+
+/* 模考期间题号按钮的已作答角标（左上角绿点，不与右上角笔记标冲突） */
+#qnav button.mock-answered::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+#qnav button.active.mock-answered::before {
+  background: #fde047;
+}
+
+/* ===== 右侧模考卡片容器 ===== */
+.politics-mock-exam-card {
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px solid #dbe4f3;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(28, 68, 128, 0.08);
+  padding: 10px 11px;
+  color: #1e293b;
+  font-size: 12px;
+}
+
+.politics-mock-exam-card[hidden] {
+  display: none !important;
+}
+
+/* 头部标题栏 */
+.pm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.pm-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e3a5f;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pm-score-rule {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #4f46e5;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* 待开始态：时长选择 + 开始作答 */
+.pm-duration-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.pm-preset-btn {
+  flex: 1 1 auto;
+  min-width: 38px;
+  padding: 4px 5px;
+  border-radius: 7px;
+  border: 1px solid #d5dfee;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pm-preset-btn:hover {
+  border-color: #6366f1;
+  color: #4338ca;
+}
+
+.pm-preset-btn.is-active {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28);
+}
+
+.pm-custom-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #64748b;
+  margin-left: auto;
+}
+
+.pm-custom-input {
+  width: 42px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pm-custom-input:focus {
+  outline: none;
+  border-color: #4f46e5;
+}
+
+.pm-sub-hint {
+  font-size: 10.5px;
+  color: #64748b;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.pm-start-btn {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #4f7cff 0%, #5b50ec 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(79, 98, 236, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pm-start-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 18px rgba(79, 98, 236, 0.38);
+}
+
+/* 进行中态：实时倒计时 + 已答计数 + 结束交卷 */
+.pm-running-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.pm-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.pm-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+}
+
+.pm-answered-stat {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.pm-countdown-box {
+  background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.pm-countdown-val {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  color: #1e3a8a;
+  line-height: 1.15;
+}
+
+.pm-countdown-box.is-warn .pm-countdown-val {
+  color: #b45309;
+}
+
+.pm-countdown-box.is-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.pm-countdown-box.is-danger .pm-countdown-val {
+  color: #dc2626;
+}
+
+.pm-countdown-sub {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.pm-running-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.pm-finish-btn {
+  flex: 1 1 auto;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: linear-gradient(135deg, #ff7038 0%, #f95322 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(249, 83, 34, 0.28);
+}
+
+.pm-finish-btn:hover {
+  filter: brightness(1.04);
+}
+
+.pm-cancel-btn {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pm-cancel-btn:hover {
+  border-color: #94a3b8;
+  color: #334155;
+}
+
+/* ===== 完成态：复刻图 1「答题结果 + 答题卡」结构 ===== */
+.pm-result-banner {
+  border-radius: 10px;
+  padding: 8px 8px 9px;
+  background: linear-gradient(160deg, #5d7bff 0%, #6d89ff 58%, #eef2ff 100%);
+  margin-bottom: 8px;
+}
+
+.pm-ribbon-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 5px;
+}
+
+.pm-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffb422 0%, #f97316 100%);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(249, 115, 22, 0.35);
+}
+
+.pm-metrics-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 7px 4px;
+  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.12);
+  text-align: center;
+}
+
+.pm-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+.pm-metric + .pm-metric {
+  border-left: 1px solid #edf2f7;
+}
+
+.pm-metric-val {
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.pm-metric-val .pm-unit {
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 1px;
+  color: #334155;
+}
+
+.pm-metric-label {
+  font-size: 10.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.pm-metric-sub {
+  font-size: 9.5px;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+/* 答题卡区块 */
+.pm-sheet-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+
+.pm-sheet-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.pm-sheet-tips {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.pm-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+  border-radius: 7px;
+  padding: 3px 6px;
+  margin-bottom: 6px;
+  font-size: 10.5px;
+  color: #475569;
+}
+
+.pm-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pm-dot.wrong { background: #ff5722; }
+.pm-dot.correct { background: #10b981; }
+.pm-dot.unanswered { background: #cbd5e1; }
+
+.pm-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 7px;
+}
+
+.pm-circle-btn {
+  width: 25px;
+  height: 25px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: none;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pm-circle-btn:hover {
+  transform: scale(1.08);
+}
+
+.pm-circle-btn.is-correct {
+  background: #e6f7f0;
+  color: #10b981;
+}
+
+.pm-circle-btn.is-wrong {
+  background: #ff5722;
+  color: #ffffff;
+}
+
+.pm-circle-btn.is-unanswered {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.pm-circle-btn.is-current {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #2563eb;
+}
+
+/* 底部双胶囊按钮 */
+.pm-result-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.pm-btn-review,
+.pm-btn-retry {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 8px;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.14s ease;
+}
+
+.pm-btn-review {
+  background: linear-gradient(135deg, #5e84ff 0%, #4b68f5 100%);
+  box-shadow: 0 3px 10px rgba(79, 109, 245, 0.25);
+}
+
+.pm-btn-retry {
+  background: linear-gradient(135deg, #ff7c3a 0%, #ff5722 100%);
+  box-shadow: 0 3px 10px rgba(255, 87, 34, 0.25);
+}
+
+.pm-btn-review:hover,
+.pm-btn-retry:hover {
+  filter: brightness(1.05);
+}
+
+/* 个人得分与用时历史记录 */
+.pm-history-box {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #dce5f2;
+}
+
+.pm-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.pm-history-clear {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 10px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.pm-history-clear:hover {
+  color: #ef4444;
+}
+
+.pm-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pm-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #f8fafc;
+  font-size: 10.5px;
+  color: #475569;
+}
+
+.pm-history-score {
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.pm-history-view-btn {
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pm-history-view-btn:hover {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+/* 深色模式适配 */
+body.dark-mode .politics-mock-exam-card {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+body.dark-mode .pm-title { color: #e2e8f0; }
+body.dark-mode .pm-score-rule { background: #1e1b4b; border-color: #4338ca; color: #c7d2fe; }
+body.dark-mode .pm-preset-btn { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+body.dark-mode .pm-preset-btn.is-active { background: #4f46e5; border-color: #6366f1; color: #fff; }
+body.dark-mode .pm-custom-input { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+body.dark-mode .pm-countdown-box { background: #1e293b; border-color: #334155; }
+body.dark-mode .pm-countdown-val { color: #93c5fd; }
+body.dark-mode .pm-cancel-btn { background: #1e293b; border-color: #475569; color: #cbd5e1; }
+body.dark-mode .pm-metrics-card { background: #0f172a; }
+body.dark-mode .pm-metric + .pm-metric { border-left-color: #1e293b; }
+body.dark-mode .pm-metric-val, body.dark-mode .pm-sheet-title { color: #f1f5f9; }
+body.dark-mode .pm-metric-val .pm-unit { color: #cbd5e1; }
+body.dark-mode .pm-legend { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+body.dark-mode .pm-circle-btn.is-correct { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+body.dark-mode .pm-circle-btn.is-unanswered { background: #334155; color: #94a3b8; }
+body.dark-mode .pm-history-box { border-top-color: #334155; }
+body.dark-mode .pm-history-row { background: #1e293b; color: #cbd5e1; }
+body.dark-mode .pm-history-score { color: #93c5fd; }
