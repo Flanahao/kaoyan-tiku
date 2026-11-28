@@ -947,6 +947,152 @@
   }
 
   /* =======================================================
+     Paragraph Copy & Full Article Export
+     ======================================================= */
+
+  var ER_ICON_COPY =
+    '<svg class="er-btn-ico" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>' +
+      '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
+    '</svg>';
+
+  var ER_ICON_CHECK =
+    '<svg class="er-btn-ico" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<polyline points="20 6 9 17 4 12"></polyline>' +
+    '</svg>';
+
+  var ER_ICON_EXPORT =
+    '<svg class="er-btn-ico" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>' +
+      '<polyline points="7 10 12 15 17 10"></polyline>' +
+      '<line x1="12" y1="15" x2="12" y2="3"></line>' +
+    '</svg>';
+
+  function fallbackCopyText(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyPlainText(text) {
+    var content = String(text || '');
+    if (!content) return Promise.resolve(false);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(content).then(function () {
+        return true;
+      }).catch(function () {
+        return fallbackCopyText(content);
+      });
+    }
+    return Promise.resolve(fallbackCopyText(content));
+  }
+
+  function flashCopyButton(btn, doneText) {
+    if (!btn) return;
+    if (!btn.dataset.origHtml) {
+      btn.dataset.origHtml = btn.innerHTML;
+    }
+    btn.classList.add('is-copied');
+    btn.innerHTML = ER_ICON_CHECK + '<span>' + esc(doneText || '已复制') + '</span>';
+    clearTimeout(btn._copyFlashTimer);
+    btn._copyFlashTimer = setTimeout(function () {
+      if (btn.dataset.origHtml) {
+        btn.innerHTML = btn.dataset.origHtml;
+      }
+      btn.classList.remove('is-copied');
+    }, 1600);
+  }
+
+  function countEnglishWords(text) {
+    var m = String(text || '').match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g);
+    return m ? m.length : 0;
+  }
+
+  function articleTitleText() {
+    return (curYear ? curYear + '年考研英语（一）· ' : '') +
+      (currentSection && (currentSection.displayTitle || currentSection.sectionName) || 'Reading');
+  }
+
+  function buildArticleExportText(mode) {
+    var paragraphs = (currentSection && currentSection.paragraphs) || [];
+    if (!paragraphs.length) return '';
+    var titleLine = articleTitleText();
+    var headerLines = [titleLine];
+    if (currentSection && currentSection.beform) {
+      headerLines.push('出处 / 背景：' + String(currentSection.beform).trim());
+    }
+
+    if (mode === 'bilingual') {
+      var biBlocks = paragraphs.map(function (p, idx) {
+        var en = normalizeExamText(p && p.english ? p.english : '');
+        var zh = String(p && p.chinese ? p.chinese : '').trim();
+        var parts = ['[P' + (idx + 1) + ']'];
+        if (en) parts.push(en);
+        if (zh) parts.push(zh);
+        return parts.join('\n');
+      }).filter(Boolean);
+      return headerLines.join('\n') + '\n\n' + biBlocks.join('\n\n');
+    }
+
+    var enBlocks = paragraphs.map(function (p) {
+      return normalizeExamText(p && p.english ? p.english : '');
+    }).filter(Boolean);
+
+    if (mode === 'txt') {
+      var out = headerLines.join('\n') + '\n========================================\n\n' + enBlocks.join('\n\n');
+      var zhBlocks = paragraphs.map(function (p, idx) {
+        var zh = String(p && p.chinese ? p.chinese : '').trim();
+        return zh ? ('[P' + (idx + 1) + '] ' + zh) : '';
+      }).filter(Boolean);
+      if (zhBlocks.length) {
+        out += '\n\n========================================\n【全文参考译文】\n========================================\n\n' + zhBlocks.join('\n\n');
+      }
+      return out + '\n';
+    }
+
+    return titleLine + '\n\n' + enBlocks.join('\n\n');
+  }
+
+  function downloadCurrentArticleTxt() {
+    var content = buildArticleExportText('txt');
+    if (!content) return false;
+    var filename = articleTitleText()
+      .replace(/[\\/:*?"<>|\r\n]+/g, '_')
+      .replace(/\s+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '') + '.txt';
+    try {
+      var blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return filename;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* =======================================================
      Passage
      ======================================================= */
 
@@ -955,6 +1101,14 @@
       currentSection
         .paragraphs ||
       [];
+
+    var totalWords = paragraphs.reduce(function (sum, p) {
+      return sum + countEnglishWords(normalizeExamText(p && p.english ? p.english : ''));
+    }, 0);
+
+    var hasAnyChinese = paragraphs.some(function (p) {
+      return Boolean(p && String(p.chinese || '').trim());
+    });
 
     passageEl.innerHTML =
       '<article class="er-passage-wrap">' +
@@ -1021,6 +1175,7 @@
               paragraph,
               index
             ) {
+              var hasZh = Boolean(bilingualMode && paragraph && String(paragraph.chinese || '').trim());
               return (
                 '<section ' +
                   'class="er-paragraph" ' +
@@ -1072,6 +1227,17 @@
                         : ''
                     ) +
 
+                    '<div class="er-para-actions">' +
+                      '<button class="er-para-copy-btn" type="button" data-action="copyParagraph" data-para-index="' + index + '" title="一键复制第 ' + (index + 1) + ' 段英文内容">' +
+                        ER_ICON_COPY + '<span>复制本段</span>' +
+                      '</button>' +
+                      (hasZh
+                        ? '<button class="er-para-copy-btn is-bilingual" type="button" data-action="copyParagraphBilingual" data-para-index="' + index + '" title="一键复制第 ' + (index + 1) + ' 段中英对照">' +
+                            ER_ICON_COPY + '<span>复制中英</span>' +
+                          '</button>'
+                        : '') +
+                    '</div>' +
+
                   '</div>' +
 
                 '</section>'
@@ -1080,6 +1246,28 @@
           ).join('') +
 
         '</div>' +
+
+        (paragraphs.length
+          ? '<footer class="er-passage-export-bar" aria-label="整篇文章导出与一键复制">' +
+              '<div class="er-export-info">' +
+                '<strong>整篇文章导出</strong>' +
+                '<span>共 ' + paragraphs.length + ' 段' + (totalWords ? ' · 约 ' + totalWords + ' 词' : '') + ' · 方便直接复制粘贴</span>' +
+              '</div>' +
+              '<div class="er-export-actions">' +
+                '<button class="er-export-btn is-primary" type="button" data-action="copyFullArticle">' +
+                  ER_ICON_COPY + '<span>一键复制全文</span>' +
+                '</button>' +
+                (hasAnyChinese
+                  ? '<button class="er-export-btn" type="button" data-action="copyFullArticleBilingual">' +
+                      ER_ICON_COPY + '<span>复制中英全文</span>' +
+                    '</button>'
+                  : '') +
+                '<button class="er-export-btn" type="button" data-action="exportFullArticleTxt">' +
+                  ER_ICON_EXPORT + '<span>一键导出 TXT</span>' +
+                '</button>' +
+              '</div>' +
+            '</footer>'
+          : '') +
 
       '</article>';
   }
@@ -2453,6 +2641,60 @@
           'back'
         ) {
           return backToEnglish();
+        }
+
+        if (
+          action === 'copyParagraph' ||
+          action === 'copyParagraphBilingual'
+        ) {
+          var paraIdx = parseInt(target.dataset.paraIndex, 10);
+          var paraList = (currentSection && currentSection.paragraphs) || [];
+          var paraObj = !isNaN(paraIdx) ? paraList[paraIdx] : null;
+          if (paraObj) {
+            var withZh = action === 'copyParagraphBilingual';
+            var enText = normalizeExamText(paraObj.english || '');
+            var zhText = withZh ? String(paraObj.chinese || '').trim() : '';
+            var outText = enText && zhText ? (enText + '\n' + zhText) : (enText || zhText);
+            copyPlainText(outText).then(function (ok) {
+              if (ok) {
+                flashCopyButton(target, withZh ? '已复制中英' : '已复制');
+                showToast('已复制第 ' + (paraIdx + 1) + ' 段' + (withZh ? '中英对照内容' : '英文内容'));
+              } else {
+                showToast('复制失败，请检查浏览器剪贴板权限');
+              }
+            });
+          }
+          return;
+        }
+
+        if (
+          action === 'copyFullArticle' ||
+          action === 'copyFullArticleBilingual'
+        ) {
+          var biFull = action === 'copyFullArticleBilingual';
+          var fullText = buildArticleExportText(biFull ? 'bilingual' : 'english');
+          if (fullText) {
+            copyPlainText(fullText).then(function (ok) {
+              if (ok) {
+                flashCopyButton(target, biFull ? '已复制中英全文' : '已复制全文');
+                showToast(biFull ? '已复制整篇文章（中英对照）到剪贴板' : '已复制整篇英文文章到剪贴板');
+              } else {
+                showToast('复制失败，请检查浏览器剪贴板权限');
+              }
+            });
+          }
+          return;
+        }
+
+        if (action === 'exportFullArticleTxt') {
+          var exportedFile = downloadCurrentArticleTxt();
+          if (exportedFile) {
+            flashCopyButton(target, '已导出 TXT');
+            showToast('已导出整篇文章：' + exportedFile);
+          } else {
+            showToast('当前文章暂无可导出内容');
+          }
+          return;
         }
 
         if (

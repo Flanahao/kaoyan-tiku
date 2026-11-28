@@ -9561,3 +9561,213 @@ body.dark-mode .sol-analysis-title {
 body.dark-mode .sol-analysis-content {
   color: #cbd5e1;
 }
+
+
+/* =======================================================================
+   英语模块：自然段一键复制 & 文章末尾一键导出整篇
+   ======================================================================= */
+.ez-para-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  user-select: none;
+}
+
+.ez-para-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid #dbe6f4;
+  border-radius: 999px;
+  background: #f8fbff;
+  color: #5b718c;
+  font: 600 12px/1.2 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ez-para-copy-btn:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.ez-para-copy-btn.is-bilingual {
+  border-color: #d8e5f7;
+  background: #ffffff;
+  color: #475569;
+}
+
+.ez-para-copy-btn.is-bilingual:hover {
+  border-color: #93c5fd;
+  background: #f0f7ff;
+  color: #1d4ed8;
+}
+
+.ez-para-copy-btn.is-copied,
+.ez-export-btn.is-copied {
+  border-color: #6ee7b7 !important;
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+}
+
+.ez-btn-ico {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ez-passage-export-bar {
+  max-width: 78ch;
+  margin: 22px auto 0;
+  padding: 14px 16px;
+  border: 1px solid #d8e5f6;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f8fbff 0%, #eff6ff 100%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  user-select: none;
+}
+
+.ez-reading-focus-passage .ez-passage-export-bar {
+  max-width: 76ch;
+}
+
+.ez-writing-sample .ez-passage-export-bar {
+  max-width: none;
+  margin-top: 16px;
+}
+
+.ez-export-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ez-export-info strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e3a5f;
+}
+
+.ez-export-info span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.ez-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ez-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid #cbd9ec;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e40af;
+  font: 600 12.5px/1.2 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ez-export-btn:hover {
+  border-color: #93c5fd;
+  background: #f0f7ff;
+  color: #1d4ed8;
+}
+
+.ez-export-btn.is-primary {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+
+.ez-export-btn.is-primary:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+body.dark-mode .ez-para-copy-btn {
+  border-color: rgba(71, 85, 105, 0.7);
+  background: rgba(30, 41, 59, 0.72);
+  color: #94a3b8;
+}
+
+body.dark-mode .ez-para-copy-btn:hover {
+  border-color: rgba(96, 165, 250, 0.7);
+  background: rgba(37, 99, 235, 0.18);
+  color: #93c5fd;
+}
+
+body.dark-mode .ez-passage-export-bar {
+  border-color: rgba(71, 85, 105, 0.75);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.94));
+}
+
+body.dark-mode .ez-export-info strong {
+  color: #e2e8f0;
+}
+
+body.dark-mode .ez-export-info span {
+  color: #94a3b8;
+}
+
+body.dark-mode .ez-export-btn {
+  border-color: rgba(71, 85, 105, 0.85);
+  background: rgba(30, 41, 59, 0.9);
+  color: #93c5fd;
+}
+
+body.dark-mode .ez-export-btn:hover {
+  border-color: #60a5fa;
+  background: rgba(37, 99, 235, 0.22);
+  color: #bfdbfe;
+}
+
+body.dark-mode .ez-export-btn.is-primary {
+  border-color: #3b82f6;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+body.dark-mode .ez-para-copy-btn.is-copied,
+body.dark-mode .ez-export-btn.is-copied {
+  border-color: rgba(52, 211, 153, 0.65) !important;
+  background: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+}
+
+@media (max-width: 680px) {
+  .ez-passage-export-bar {
+    padding: 12px;
+  }
+
+  .ez-export-actions {
+    width: 100%;
+  }
+
+  .ez-export-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

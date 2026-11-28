@@ -53,6 +53,22 @@ button{cursor:pointer}
 .ew-paragraph-copy{min-width:0}
 .ew-paragraph-en{font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.95;color:#1d2b42;letter-spacing:.002em;user-select:text}
 .ew-paragraph-zh{margin-top:8px;padding:9px 12px;border-left:3px solid #bdd7f7;background:#f6f9fd;color:#52647a;font-size:14px;line-height:1.75}
+.ew-para-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:8px;user-select:none}
+.ew-para-copy-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid #d5e4f5;border-radius:999px;background:#f8fbff;color:#5c7390;font-size:12px;font-weight:600;transition:all .16s ease}
+.ew-para-copy-btn:hover{border-color:#93c5fd;background:#eef6ff;color:var(--ew-blue-dark)}
+.ew-para-copy-btn.is-copied,.ew-export-btn.is-copied{border-color:#6ee7b7!important;background:#ecfdf5!important;color:#047857!important}
+.ew-btn-ico{width:13px;height:13px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ew-passage-export-bar{margin-top:22px;padding:15px 18px;border:1px solid #cfe0f5;border-radius:14px;background:linear-gradient(135deg,#f8fbff 0%,#edf5ff 100%);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;user-select:none}
+.ew-export-info{display:flex;flex-direction:column;gap:3px}
+.ew-export-info strong{font-size:14px;color:var(--ew-blue-deep)}
+.ew-export-info span{font-size:12px;color:var(--ew-muted)}
+.ew-export-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ew-export-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid #c9dcf3;border-radius:10px;background:#fff;color:var(--ew-blue-deep);font-size:12.5px;font-weight:700;transition:all .16s ease}
+.ew-export-btn:hover{border-color:#93c5fd;background:#f0f7ff}
+.ew-export-btn.is-primary{border-color:var(--ew-blue);background:var(--ew-blue);color:#fff;box-shadow:0 4px 12px rgba(47,128,237,.22)}
+.ew-export-btn.is-primary:hover{border-color:var(--ew-blue-dark);background:var(--ew-blue-dark)}
+.ew-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);padding:9px 16px;border-radius:999px;background:rgba(23,32,51,.92);color:#fff;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(15,23,42,.24);opacity:0;pointer-events:none;transition:all .2s ease;z-index:10020}
+.ew-toast.show{opacity:1;transform:translate(-50%,0)}
 .ew-word{display:inline;padding:0;margin:0;border-radius:0;cursor:pointer}
 .ew-word:hover{background:#eaf3ff}
 .ew-source-note{display:inline-flex;margin-left:4px;vertical-align:super;font-size:10px;color:var(--ew-blue-dark);font-weight:900}

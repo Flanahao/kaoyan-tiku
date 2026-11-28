@@ -130,6 +130,120 @@
     btn.classList.toggle('ew-btn-primary',annotationEnabled);
     btn.setAttribute('aria-pressed',String(annotationEnabled));
   }
+  var EW_ICON_COPY='<svg class="ew-btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  var EW_ICON_CHECK='<svg class="ew-btn-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  var EW_ICON_EXPORT='<svg class="ew-btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+
+  function showToast(msg){
+    var el=document.getElementById('ewToast');
+    if(!el){
+      el=document.createElement('div');
+      el.id='ewToast';
+      el.className='ew-toast';
+      el.setAttribute('role','status');
+      el.setAttribute('aria-live','polite');
+      document.body.appendChild(el);
+    }
+    el.textContent=msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer=setTimeout(function(){el.classList.remove('show');},2200);
+  }
+  function fallbackCopyText(text){
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text;ta.setAttribute('readonly','');
+      ta.style.position='fixed';ta.style.top='-9999px';ta.style.left='-9999px';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+      var ok=document.execCommand('copy');document.body.removeChild(ta);return Boolean(ok);
+    }catch(e){return false;}
+  }
+  function copyPlainText(text){
+    var content=String(text||'');
+    if(!content) return Promise.resolve(false);
+    if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+      return navigator.clipboard.writeText(content).then(function(){return true;}).catch(function(){return fallbackCopyText(content);});
+    }
+    return Promise.resolve(fallbackCopyText(content));
+  }
+  function flashCopyButton(btn,doneText){
+    if(!btn) return;
+    if(!btn.dataset.origHtml) btn.dataset.origHtml=btn.innerHTML;
+    btn.classList.add('is-copied');
+    btn.innerHTML=EW_ICON_CHECK+'<span>'+esc(doneText||'已复制')+'</span>';
+    clearTimeout(btn._copyFlashTimer);
+    btn._copyFlashTimer=setTimeout(function(){
+      if(btn.dataset.origHtml) btn.innerHTML=btn.dataset.origHtml;
+      btn.classList.remove('is-copied');
+    },1600);
+  }
+  function getActiveParagraphs(sourceKind){
+    if(!section) return [];
+    if(sourceKind==='sample'){
+      var w=section.writing||{};
+      return Array.isArray(w.sampleEssay)?w.sampleEssay:[];
+    }
+    return Array.isArray(section.paragraphs)?section.paragraphs:[];
+  }
+  function articleTitleForExport(sourceKind){
+    var base=(year?year+'年考研英语（一）· ':'')+(section.displayTitle||section.sectionName||metaFor(section.type).label);
+    return sourceKind==='sample'?base+' · 参考范文':base;
+  }
+  function buildArticleExportText(sourceKind,mode){
+    var paragraphs=getActiveParagraphs(sourceKind);
+    if(!paragraphs.length) return '';
+    var titleLine=articleTitleForExport(sourceKind);
+    var headerLines=[titleLine];
+    if(section.beform&&sourceKind!=='sample') headerLines.push('出处 / 背景：'+String(section.beform).trim());
+    if(mode==='bilingual'){
+      var biBlocks=paragraphs.map(function(p,idx){
+        var label=section.type==='partB'&&sourceKind!=='sample'?String(p.duanluo||idx+1):'P'+(idx+1);
+        var en=normalizeText(p.english||''), zh=String(p.chinese||'').trim();
+        var parts=['['+label+']'];if(en)parts.push(en);if(zh)parts.push(zh);
+        return parts.join('\n');
+      }).filter(Boolean);
+      return headerLines.join('\n')+'\n\n'+biBlocks.join('\n\n');
+    }
+    var enBlocks=paragraphs.map(function(p){return normalizeText(p.english||'');}).filter(Boolean);
+    if(mode==='txt'){
+      var out=headerLines.join('\n')+'\n========================================\n\n'+enBlocks.join('\n\n');
+      var zhBlocks=paragraphs.map(function(p,idx){
+        var zh=String(p.chinese||'').trim();
+        if(!zh) return '';
+        var label=section.type==='partB'&&sourceKind!=='sample'?String(p.duanluo||idx+1):'P'+(idx+1);
+        return '['+label+'] '+zh;
+      }).filter(Boolean);
+      if(zhBlocks.length) out+='\n\n========================================\n【全文参考译文】\n========================================\n\n'+zhBlocks.join('\n\n');
+      return out+'\n';
+    }
+    return titleLine+'\n\n'+enBlocks.join('\n\n');
+  }
+  function downloadArticleTxt(sourceKind){
+    var content=buildArticleExportText(sourceKind,'txt');
+    if(!content) return false;
+    var filename=articleTitleForExport(sourceKind).replace(/[\\/:*?"<>|\r\n]+/g,'_').replace(/\s+/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'')+'.txt';
+    try{
+      var blob=new Blob(['\uFEFF'+content],{type:'text/plain;charset=utf-8'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');a.href=url;a.download=filename;
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      return filename;
+    }catch(e){return false;}
+  }
+  function renderExportBar(paragraphs,sourceKind){
+    if(!paragraphs||!paragraphs.length) return '';
+    var totalWords=paragraphs.reduce(function(sum,p){return sum+countWords(normalizeText(p.english||''));},0);
+    var hasZh=paragraphs.some(function(p){return Boolean(p&&String(p.chinese||'').trim());});
+    var titleLabel=sourceKind==='sample'?'整篇范文导出':'整篇文章导出';
+    return '<footer class="ew-passage-export-bar" aria-label="'+titleLabel+'与一键复制">'+
+      '<div class="ew-export-info"><strong>'+titleLabel+'</strong><span>共 '+paragraphs.length+' 段'+(totalWords?' · 约 '+totalWords+' 词':'')+' · 方便直接复制粘贴</span></div>'+
+      '<div class="ew-export-actions">'+
+        '<button class="ew-export-btn is-primary" type="button" data-ew-action="copyFullArticle" data-article-source="'+esc(sourceKind)+'">'+EW_ICON_COPY+'<span>一键复制全文</span></button>'+
+        (hasZh?'<button class="ew-export-btn" type="button" data-ew-action="copyFullArticleBilingual" data-article-source="'+esc(sourceKind)+'">'+EW_ICON_COPY+'<span>复制中英全文</span></button>':'')+
+        '<button class="ew-export-btn" type="button" data-ew-action="exportFullArticleTxt" data-article-source="'+esc(sourceKind)+'">'+EW_ICON_EXPORT+'<span>一键导出 TXT</span></button>'+
+      '</div></footer>';
+  }
   function renderSource(){
     var meta=metaFor(section.type);
     var intro='<div class="ew-section-intro"><span class="ew-pane-eyebrow">'+esc(meta.en)+'</span><h2>'+esc(section.displayTitle||section.sectionName||meta.label)+'</h2>'+
@@ -141,21 +255,27 @@
       source.innerHTML=intro+
         '<section class="ew-task-card"><span class="ew-q-badge">题目要求</span><div class="ew-writing-prompt" data-annotation-scope="'+esc(scopePrefix()+':prompt')+'">'+rich(writing.prompt||'暂无题目要求')+'</div>'+
         (writing.imageUrl?'<p><img class="ew-writing-image" src="'+esc(writing.imageUrl)+'" alt="写作真题配图"></p>':'')+'</section>'+
-        (sample.length?'<div class="ew-section-intro" style="margin-top:16px"><strong>参考范文（可精读标注）</strong></div>'+sample.map(renderParagraph).join(''):'');
+        (sample.length?'<div class="ew-section-intro" style="margin-top:16px"><strong>参考范文（可精读标注）</strong></div>'+sample.map(function(p,i){return renderParagraph(p,i,'sample');}).join('')+renderExportBar(sample,'sample'):'');
       document.getElementById('ewSourceHint').textContent='题目要求和参考范文都可精读标注';
       return;
     }
 
     var paragraphs=Array.isArray(section.paragraphs)?section.paragraphs:[];
-    source.innerHTML=intro+(paragraphs.length?paragraphs.map(renderParagraph).join(''):'<div class="ew-section-intro"><p>该题型暂无独立原文段落，请在右侧完成任务。</p></div>');
+    source.innerHTML=intro+(paragraphs.length?paragraphs.map(function(p,i){return renderParagraph(p,i,'passage');}).join('')+renderExportBar(paragraphs,'passage'):'<div class="ew-section-intro"><p>该题型暂无独立原文段落，请在右侧完成任务。</p></div>');
     document.getElementById('ewSourceHint').textContent='拖选文字进行 Word 风格荧光标注';
   }
-  function renderParagraph(p,index){
-    var label=section.type==='partB'?String(p.duanluo||index+1):'P'+(index+1);
+  function renderParagraph(p,index,sourceKind){
+    var srcKind=sourceKind||'passage';
+    var label=section.type==='partB'&&srcKind!=='sample'?String(p.duanluo||index+1):'P'+(index+1);
     var scope=scopePrefix()+':p'+(index+1);
+    var hasZh=Boolean(bilingual&&p&&String(p.chinese||'').trim());
     return '<section class="ew-paragraph"><span class="ew-paragraph-index">'+esc(label)+'</span><div class="ew-paragraph-copy">'+
       '<div class="ew-paragraph-en" data-annotation-scope="'+esc(scope)+'">'+wordify(p.english||'')+'</div>'+
       (bilingual&&p.chinese?'<div class="ew-paragraph-zh">'+esc(p.chinese)+'</div>':'')+
+      '<div class="ew-para-actions">'+
+        '<button class="ew-para-copy-btn" type="button" data-ew-action="copyParagraph" data-para-source="'+esc(srcKind)+'" data-para-index="'+index+'" title="一键复制第 '+(index+1)+' 段英文内容">'+EW_ICON_COPY+'<span>复制本段</span></button>'+
+        (hasZh?'<button class="ew-para-copy-btn is-bilingual" type="button" data-ew-action="copyParagraphBilingual" data-para-source="'+esc(srcKind)+'" data-para-index="'+index+'" title="一键复制第 '+(index+1)+' 段中英对照">'+EW_ICON_COPY+'<span>复制中英</span></button>':'')+
+      '</div>'+
       '</div></section>';
   }
   function renderTabs(){
@@ -271,6 +391,46 @@
   }
   function bindSourceEvents(){
     source.addEventListener('click',function(e){
+      var actionBtn=e.target.closest('[data-ew-action]');
+      if(actionBtn){
+        e.stopPropagation();
+        var act=actionBtn.getAttribute('data-ew-action');
+        if(act==='copyParagraph'||act==='copyParagraphBilingual'){
+          var srcKind=actionBtn.getAttribute('data-para-source')||'passage';
+          var idx=parseInt(actionBtn.getAttribute('data-para-index'),10);
+          var list=getActiveParagraphs(srcKind);
+          var p=!isNaN(idx)?list[idx]:null;
+          if(p){
+            var withZh=act==='copyParagraphBilingual';
+            var en=normalizeText(p.english||''), zh=withZh?String(p.chinese||'').trim():'';
+            var txt=en&&zh?(en+'\n'+zh):(en||zh);
+            copyPlainText(txt).then(function(ok){
+              if(ok){flashCopyButton(actionBtn,withZh?'已复制中英':'已复制');showToast('已复制第 '+(idx+1)+' 段'+(withZh?'中英对照内容':'英文内容'));}
+              else{showToast('复制失败，请检查浏览器剪贴板权限');}
+            });
+          }
+          return;
+        }
+        if(act==='copyFullArticle'||act==='copyFullArticleBilingual'){
+          var artKind=actionBtn.getAttribute('data-article-source')||'passage';
+          var biFull=act==='copyFullArticleBilingual';
+          var fullTxt=buildArticleExportText(artKind,biFull?'bilingual':'english');
+          if(fullTxt){
+            copyPlainText(fullTxt).then(function(ok){
+              if(ok){flashCopyButton(actionBtn,biFull?'已复制中英全文':'已复制全文');showToast(biFull?'已复制整篇文章（中英对照）到剪贴板':'已复制整篇英文文章到剪贴板');}
+              else{showToast('复制失败，请检查浏览器剪贴板权限');}
+            });
+          }
+          return;
+        }
+        if(act==='exportFullArticleTxt'){
+          var expKind=actionBtn.getAttribute('data-article-source')||'passage';
+          var fname=downloadArticleTxt(expKind);
+          if(fname){flashCopyButton(actionBtn,'已导出 TXT');showToast('已导出整篇文章：'+fname);}
+          else{showToast('当前文章暂无可导出内容');}
+          return;
+        }
+      }
       var word=e.target.closest('.ew-word');
       if(!word) return;
       var sel=window.getSelection&&window.getSelection();

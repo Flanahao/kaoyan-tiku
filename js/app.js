@@ -667,7 +667,7 @@
         dailyStudyWheelUndo: safeStorageGet(userStoragePrefix() + 'daily_study_wheel_undo_v1') || null,
         dailyMathWheel: safeStorageGet(userStoragePrefix() + 'daily_math_wheel_v1') || null,
         examResults: safeStorageGet(window.ExamResults.key(userStoragePrefix())) || null,
-        camp21State: safeStorageGet(userStoragePrefix() + 'kaoyan_camp21_state_v1') || null,
+        camp14State: safeStorageGet(userStoragePrefix() + 'kaoyan_camp14_state_v1') || null,
         noteImages: null
       };
 
@@ -1085,14 +1085,38 @@
       if (window.DailyMathWheel && typeof window.DailyMathWheel.render === 'function') {
         window.DailyMathWheel.render();
       }
-      if (p && p.camp21State) {
-        safeStorageSet(userStoragePrefix() + 'kaoyan_camp21_state_v1', typeof p.camp21State === 'string' ? p.camp21State : JSON.stringify(p.camp21State));
+      if (p && p.camp14State) {
+        try {
+          var c14Key = userStoragePrefix() + 'kaoyan_camp14_state_v1';
+          var impC14 = typeof p.camp14State === 'string' ? JSON.parse(p.camp14State) : p.camp14State;
+          if (mode === 'overwrite') {
+            safeStorageSet(c14Key, JSON.stringify(impC14));
+          } else {
+            var curC14Raw = safeStorageGet(c14Key);
+            var curC14 = curC14Raw ? JSON.parse(curC14Raw) : {};
+            curC14.checked = Object.assign({}, curC14.checked || {}, impC14.checked || {});
+            curC14.manualDone = Object.assign({}, curC14.manualDone || {}, impC14.manualDone || {});
+            curC14.dayNotes = Object.assign({}, curC14.dayNotes || {}, impC14.dayNotes || {});
+            var seenMockIds = new Set((curC14.elasticMocks || []).map(function (m) { return m && m.id; }));
+            var mergedMocks = Array.isArray(curC14.elasticMocks) ? curC14.elasticMocks.slice() : [];
+            (Array.isArray(impC14.elasticMocks) ? impC14.elasticMocks : []).forEach(function (m) {
+              if (m && m.id && !seenMockIds.has(m.id)) {
+                seenMockIds.add(m.id);
+                mergedMocks.push(m);
+              }
+            });
+            curC14.elasticMocks = mergedMocks;
+            safeStorageSet(c14Key, JSON.stringify(curC14));
+          }
+        } catch (e) {
+          console.warn('[import] camp14State restore failed', e);
+        }
       }
       if (p && p.noteImages && window.NotesImageStore && typeof window.NotesImageStore.importAllImages === 'function') {
         await window.NotesImageStore.importAllImages(p.noteImages, mode === 'overwrite');
       }
-      if (window.KaoyanCamp21 && typeof window.KaoyanCamp21.render === 'function') {
-        window.KaoyanCamp21.render();
+      if (window.KaoyanCamp14 && typeof window.KaoyanCamp14.render === 'function') {
+        window.KaoyanCamp14.render();
       }
       alert(mode === 'overwrite' ? '已成功覆盖恢复学习记录！' : '已成功合并学习记录！');
     }
@@ -3844,7 +3868,7 @@
         }, function() {
           markImageMissing(qImg, '题目图片暂缺，请反馈题号');
         });
-        if (isProfessional && ch && (ch.wb === '波哥讲义例题' || ch.wb === '波哥习题集')) {
+        if (isProfessional && ch && ((ch.wb === '波哥讲义例题' || ch.wb === '波哥习题集' || ch.wb === '波哥强化习题集') && (!window.SOLUTION_MANIFEST || !window.SOLUTION_MANIFEST[base]))) {
           document.getElementById('solutionImgs').innerHTML = '<div class="section-empty" style="text-align:center;padding:12px">（该专业课题目暂无解析图）</div>';
         } else if (ch && ch.wb === '夜雨强化' && (!window.SOLUTION_MANIFEST || !window.SOLUTION_MANIFEST[base])) {
           document.getElementById('solutionImgs').innerHTML = '<div class="section-empty" style="text-align:center;padding:12px">（该强化讲义题目暂无解析图，请参考课程讲解）</div>';

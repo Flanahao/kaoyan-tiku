@@ -489,6 +489,199 @@
     }, 2200);
   }
 
+  var EZ_ICON_COPY = '<svg class="ez-btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  var EZ_ICON_CHECK = '<svg class="ez-btn-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  var EZ_ICON_EXPORT = '<svg class="ez-btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+
+  function fallbackCopyText(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyPlainText(text) {
+    var content = String(text || '');
+    if (!content) return Promise.resolve(false);
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(content).then(function () {
+        return true;
+      }).catch(function () {
+        return fallbackCopyText(content);
+      });
+    }
+    return Promise.resolve(fallbackCopyText(content));
+  }
+
+  function flashCopyButton(btn, doneText) {
+    if (!btn) return;
+    if (!btn.dataset.origHtml) {
+      btn.dataset.origHtml = btn.innerHTML;
+    }
+    btn.classList.add('is-copied');
+    btn.innerHTML = EZ_ICON_CHECK + '<span>' + escapeHtml(doneText || '已复制') + '</span>';
+    clearTimeout(btn._copyFlashTimer);
+    btn._copyFlashTimer = setTimeout(function () {
+      if (btn.dataset.origHtml) {
+        btn.innerHTML = btn.dataset.origHtml;
+      }
+      btn.classList.remove('is-copied');
+    }, 1600);
+  }
+
+  function getArticleParagraphsBySource(section, sourceKind) {
+    if (!section) return [];
+    if (sourceKind === 'sample') {
+      return section.writing && Array.isArray(section.writing.sampleEssay) ? section.writing.sampleEssay : [];
+    }
+    return Array.isArray(section.paragraphs) ? section.paragraphs : [];
+  }
+
+  function getCleanParagraphEnglish(paragraph) {
+    return normalizeExamText(paragraph && paragraph.english ? paragraph.english : '');
+  }
+
+  function getCleanParagraphChinese(paragraph) {
+    return cleanText(paragraph && paragraph.chinese ? paragraph.chinese : '');
+  }
+
+  function formatParagraphCopyText(paragraph, includeChinese) {
+    var en = getCleanParagraphEnglish(paragraph);
+    var zh = includeChinese ? getCleanParagraphChinese(paragraph) : '';
+    if (en && zh) return en + '\n' + zh;
+    return en || zh;
+  }
+
+  function formatArticleTitle(section, sourceKind) {
+    var base = (curYear ? curYear + '年考研英语（一）· ' : '') + (section.displayTitle || section.sectionName || '英语文章');
+    return sourceKind === 'sample' ? base + ' · 参考范文' : base;
+  }
+
+  function buildFullArticleText(section, sourceKind, mode) {
+    var paragraphs = getArticleParagraphsBySource(section, sourceKind);
+    if (!paragraphs.length) return '';
+    var titleLine = formatArticleTitle(section, sourceKind);
+    var headerLines = [titleLine];
+    if (section.beform && sourceKind !== 'sample') {
+      headerLines.push('出处 / 背景：' + cleanText(section.beform));
+    }
+
+    if (mode === 'bilingual') {
+      var biBlocks = paragraphs.map(function (p, idx) {
+        var label = section.type === 'partB' && sourceKind !== 'sample' ? String(p.duanluo || idx + 1) : 'P' + (idx + 1);
+        var en = getCleanParagraphEnglish(p);
+        var zh = getCleanParagraphChinese(p);
+        var parts = ['[' + label + ']'];
+        if (en) parts.push(en);
+        if (zh) parts.push(zh);
+        return parts.join('\n');
+      }).filter(Boolean);
+      return headerLines.join('\n') + '\n\n' + biBlocks.join('\n\n');
+    }
+
+    var enBlocks = paragraphs.map(getCleanParagraphEnglish).filter(Boolean);
+    if (mode === 'txt') {
+      var out = headerLines.join('\n') + '\n========================================\n\n' + enBlocks.join('\n\n');
+      var zhBlocks = paragraphs.map(function (p, idx) {
+        var zh = getCleanParagraphChinese(p);
+        if (!zh) return '';
+        var label = section.type === 'partB' && sourceKind !== 'sample' ? String(p.duanluo || idx + 1) : 'P' + (idx + 1);
+        return '[' + label + '] ' + zh;
+      }).filter(Boolean);
+      if (zhBlocks.length) {
+        out += '\n\n========================================\n【全文参考译文】\n========================================\n\n' + zhBlocks.join('\n\n');
+      }
+      return out + '\n';
+    }
+
+    return titleLine + '\n\n' + enBlocks.join('\n\n');
+  }
+
+  function sanitizeExportFilename(name) {
+    return String(name || 'english_article')
+      .replace(/[\\/:*?"<>|\r\n]+/g, '_')
+      .replace(/\s+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '') || 'english_article';
+  }
+
+  function downloadArticleTxt(section, sourceKind) {
+    var content = buildFullArticleText(section, sourceKind, 'txt');
+    if (!content) return false;
+    var filename = sanitizeExportFilename(formatArticleTitle(section, sourceKind)) + '.txt';
+    try {
+      var blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return filename;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function renderParagraphActionsV2(sourceKind, index, paragraph) {
+    var paraNum = index + 1;
+    var hasChinese = Boolean(bilingualMode && getCleanParagraphChinese(paragraph));
+    return '<div class="ez-para-actions">' +
+      '<button class="ez-para-copy-btn" type="button" data-action="copyParagraph" data-para-source="' + escapeHtml(sourceKind) + '" data-para-index="' + index + '" title="一键复制第 ' + paraNum + ' 段英文内容">' +
+        EZ_ICON_COPY + '<span>复制本段</span>' +
+      '</button>' +
+      (hasChinese
+        ? '<button class="ez-para-copy-btn is-bilingual" type="button" data-action="copyParagraphBilingual" data-para-source="' + escapeHtml(sourceKind) + '" data-para-index="' + index + '" title="一键复制第 ' + paraNum + ' 段中英对照">' +
+            EZ_ICON_COPY + '<span>复制中英</span>' +
+          '</button>'
+        : '') +
+    '</div>';
+  }
+
+  function renderArticleExportBarV2(section, paragraphs, sourceKind) {
+    if (!paragraphs || !paragraphs.length) return '';
+    var totalWords = paragraphs.reduce(function (sum, p) {
+      return sum + countEnglishWords(getCleanParagraphEnglish(p));
+    }, 0);
+    var hasChinese = paragraphs.some(function (p) { return Boolean(getCleanParagraphChinese(p)); });
+    var titleLabel = sourceKind === 'sample' ? '整篇范文导出' : '整篇文章导出';
+    return '<footer class="ez-passage-export-bar" aria-label="' + titleLabel + '与一键复制">' +
+      '<div class="ez-export-info">' +
+        '<strong>' + titleLabel + '</strong>' +
+        '<span>共 ' + paragraphs.length + ' 段' + (totalWords ? ' · 约 ' + totalWords + ' 词' : '') + ' · 方便直接复制粘贴</span>' +
+      '</div>' +
+      '<div class="ez-export-actions">' +
+        '<button class="ez-export-btn is-primary" type="button" data-action="copyFullArticle" data-article-source="' + escapeHtml(sourceKind) + '">' +
+          EZ_ICON_COPY + '<span>一键复制全文</span>' +
+        '</button>' +
+        (hasChinese
+          ? '<button class="ez-export-btn" type="button" data-action="copyFullArticleBilingual" data-article-source="' + escapeHtml(sourceKind) + '">' +
+              EZ_ICON_COPY + '<span>复制中英全文</span>' +
+            '</button>'
+          : '') +
+        '<button class="ez-export-btn" type="button" data-action="exportFullArticleTxt" data-article-source="' + escapeHtml(sourceKind) + '">' +
+          EZ_ICON_EXPORT + '<span>一键导出 TXT</span>' +
+        '</button>' +
+      '</div>' +
+    '</footer>';
+  }
+
   function isWordInVocabCards(word) {
     var target = (word || '').toLowerCase().trim();
     if (!target || !vocabData || !Array.isArray(vocabData.items)) return false;
@@ -1127,10 +1320,12 @@
                 renderClickableWords(paragraph.english) +
               '</div>' +
               (bilingualMode && paragraph.chinese ? '<div class="ez-para-zh">' + escapeHtml(paragraph.chinese) + '</div>' : '') +
+              renderParagraphActionsV2('passage', index, paragraph) +
             '</div>' +
           '</section>';
         }).join('') +
       '</div>' +
+      renderArticleExportBarV2(section, paragraphs, 'passage') +
     '</article>';
   }
 
@@ -1272,11 +1467,14 @@
       '</section>' +
       (sample.length ? '<details class="ez-writing-reference"><summary>查看参考范文与译文</summary><div class="ez-writing-sample">' +
         sample.map(function (paragraph, index) {
-          return '<section class="ez-para"><span class="ez-para-number" aria-hidden="true">P' + (index + 1) + '</span><div class="ez-para-copy">' +
+          return '<section class="ez-para" data-paragraph-index="' + (index + 1) + '"><span class="ez-para-number" aria-hidden="true">P' + (index + 1) + '</span><div class="ez-para-copy">' +
             '<div class="ez-para-en">' + renderClickableWords(paragraph.english) + '</div>' +
             (bilingualMode && paragraph.chinese ? '<div class="ez-para-zh">' + escapeHtml(paragraph.chinese) + '</div>' : '') +
+            renderParagraphActionsV2('sample', index, paragraph) +
           '</div></section>';
-        }).join('') + '</div></details>' : '') +
+        }).join('') +
+        renderArticleExportBarV2(section, sample, 'sample') +
+      '</div></details>' : '') +
       (writing.analysis ? '<details class="ez-writing-reference"><summary>查看范文结构解析与写作技巧</summary><div class="ez-exp-box ez-writing-analysis">' + safeRichHtml(writing.analysis) + '</div></details>' : '') +
     '</article>';
   }
@@ -1982,6 +2180,59 @@
       if (target.dataset.action === 'openImmersiveReading' || target.classList.contains('ez-reading-open-immersive-btn')) {
         var openSecId = target.dataset.secId || curSectionId;
         openImmersiveReading(openSecId, activeQuestionId);
+        return;
+      }
+
+      // (1.3) 自然段一键复制 & 整篇文章一键复制 / 导出 TXT
+      if (target.dataset.action === 'copyParagraph' || target.dataset.action === 'copyParagraphBilingual') {
+        var copySec = getCurrentSection();
+        var paraSrc = target.dataset.paraSource || 'passage';
+        var paraIdx = parseInt(target.dataset.paraIndex, 10);
+        var paraList = getArticleParagraphsBySource(copySec, paraSrc);
+        var paraObj = !isNaN(paraIdx) ? paraList[paraIdx] : null;
+        if (paraObj) {
+          var withZh = target.dataset.action === 'copyParagraphBilingual';
+          var paraText = formatParagraphCopyText(paraObj, withZh);
+          copyPlainText(paraText).then(function (ok) {
+            if (ok) {
+              flashCopyButton(target, withZh ? '已复制中英' : '已复制');
+              showToast('已复制第 ' + (paraIdx + 1) + ' 段' + (withZh ? '中英对照内容' : '英文内容'));
+            } else {
+              showToast('复制失败，请检查浏览器剪贴板权限');
+            }
+          });
+        }
+        return;
+      }
+
+      if (target.dataset.action === 'copyFullArticle' || target.dataset.action === 'copyFullArticleBilingual') {
+        var artSec = getCurrentSection();
+        var artSrc = target.dataset.articleSource || 'passage';
+        var biFull = target.dataset.action === 'copyFullArticleBilingual';
+        var fullText = buildFullArticleText(artSec, artSrc, biFull ? 'bilingual' : 'english');
+        if (fullText) {
+          copyPlainText(fullText).then(function (ok) {
+            if (ok) {
+              flashCopyButton(target, biFull ? '已复制中英全文' : '已复制全文');
+              showToast(biFull ? '已复制整篇文章（中英对照）到剪贴板' : '已复制整篇英文文章到剪贴板');
+            } else {
+              showToast('复制失败，请检查浏览器剪贴板权限');
+            }
+          });
+        }
+        return;
+      }
+
+      if (target.dataset.action === 'exportFullArticleTxt') {
+        var expSec = getCurrentSection();
+        var expSrc = target.dataset.articleSource || 'passage';
+        var exportedName = downloadArticleTxt(expSec, expSrc);
+        if (exportedName) {
+          flashCopyButton(target, '已导出 TXT');
+          showToast('已导出整篇文章：' + exportedName);
+        } else {
+          showToast('当前文章暂无可导出内容');
+        }
         return;
       }
 
