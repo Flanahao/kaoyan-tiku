@@ -544,7 +544,8 @@
       for (var i = 1; i <= totalQ; i++) {
         var qObj = ch.questions && ch.questions[i - 1];
         var prefix = (qObj && qObj.type === 'multi') ? '多' : '单';
-        labels.push(prefix + i);
+        var num = (ch.useQuestionNoLabel && qObj && qObj.no) ? qObj.no : i;
+        labels.push(prefix + num);
       }
       return labels;
     }
@@ -628,6 +629,35 @@
       2000
     );
 
+    // 肖秀荣时政190题（背诵手册下册 习题190）
+    var politicsSz190Data = (typeof window !== 'undefined' && window.POLITICS_SHIZHENG190_DATA)
+      ? window.POLITICS_SHIZHENG190_DATA
+      : null;
+    if (politicsSz190Data && Array.isArray(politicsSz190Data.chapters)) {
+      politicsSz190Data.chapters.forEach(function (ch, idx) {
+        var labels = buildPoliticsLabels({
+          useQuestionNoLabel: true,
+          qCount: ch.qCount,
+          questions: ch.questions
+        });
+        var cleanCode = (ch.code || ('sz190_' + idx)).replace(/[^a-zA-Z0-9_]/g, '_');
+        POLITICS_CHAPTERS.push({
+          id: 'pol_sz190_' + cleanCode,
+          code: ch.code,
+          number: 3000 + idx + 1,
+          name: '肖秀荣时政190题 - ' + ch.name,
+          short: ch.name,
+          total: labels.length,
+          cols: 5,
+          wb: '肖秀荣时政190题',
+          subj: '肖秀荣时政190题',
+          category: 'politics',
+          labels: labels,
+          questions: ch.questions || []
+        });
+      });
+    }
+
     if (typeof window !== 'undefined') {
       window.POLITICS_CHAPTERS = POLITICS_CHAPTERS;
     }
@@ -635,7 +665,7 @@
     SUBJECTS.push({
       id: 'politics',
       name: '考研政治',
-      desc: '27肖1000 · 历年真题 · 27模拟卷（含肖八）智能题库（单选/多选 · 独立批改 · 显示解析 · 五级掌握度 · 错题攻坚）',
+      desc: '27肖1000 · 历年真题 · 27模拟卷（含肖八） · 肖秀荣时政190题 智能题库（单选/多选 · 独立批改 · 显示解析 · 五级掌握度 · 错题攻坚）',
       storageSuffix: 'pol',
       analyticsGroup: 'politics',
       initChapterId: POLITICS_CHAPTERS.length > 0 ? POLITICS_CHAPTERS[0].id : '',
@@ -644,12 +674,14 @@
       wbOrder: [
         { wb: '27肖1000', label: '27肖1000' },
         { wb: '历年真题', label: '历年真题' },
-        { wb: '27模拟卷', label: '27模拟卷' }
+        { wb: '27模拟卷', label: '27模拟卷' },
+        { wb: '肖秀荣时政190题', label: '肖秀荣时政190题' }
       ],
       subjOrder: [
         '马原', '毛中特', '新思想', '史纲', '思修',
         '历年真题',
-        '肖秀荣八套卷', '徐涛十套卷', '腿姐八套卷', '米鹏六套卷', '新东方五套卷', '余峰六套卷'
+        '肖秀荣八套卷', '徐涛十套卷', '腿姐八套卷', '米鹏六套卷', '新东方五套卷', '余峰六套卷',
+        '肖秀荣时政190题'
       ],
       classifyLabel: function (label) {
         return String(label).startsWith('多') ? '多选题' : '单选题';
