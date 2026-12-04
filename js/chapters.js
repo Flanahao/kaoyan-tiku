@@ -658,6 +658,106 @@
       });
     }
 
+    // 27一页纸背诵（100考点知识点 + 729对应真题/模拟题拆分为同等级题库章节，便于整体统计熟练度）
+    var politicsOnePageData = (typeof window !== 'undefined' && window.POLITICS_ONEPAGE_DATA)
+      ? window.POLITICS_ONEPAGE_DATA
+      : null;
+    if (politicsOnePageData && Array.isArray(politicsOnePageData.points)) {
+      var opParts = [
+        { part: '马原', slug: 'mayuan', kpShort: '马原（第1-36考点）', qShort: '马原关联题' },
+        { part: '史纲', slug: 'shigang', kpShort: '史纲（第37-94考点）', qShort: '史纲关联题' },
+        { part: '其他', slug: 'other', kpShort: '其他（第95-100考点）', qShort: '其他关联题' }
+      ];
+      var opQMap = politicsOnePageData.questions || {};
+      var kpIndexMap = {};
+      var qIndexMap = {};
+
+      opParts.forEach(function (cfg, pIdx) {
+        var pts = politicsOnePageData.points.filter(function (pt) {
+          return pt.part === cfg.part;
+        });
+        if (!pts.length) return;
+
+        var kpChId = 'pol_onepage_kp_' + cfg.slug;
+        var kpLabels = [];
+        var kpItems = pts.map(function (pt, i) {
+          kpLabels.push('知' + pt.sourceIndex);
+          kpIndexMap[pt.id] = { chId: kpChId, idx: i, sourceIndex: pt.sourceIndex };
+          return {
+            id: pt.id,
+            no: pt.sourceIndex,
+            type: 'recite_kp',
+            part: pt.part,
+            theme: pt.theme,
+            prompt: pt.prompt,
+            text: pt.text,
+            sourceHtml: pt.sourceHtml,
+            clozeHtml: pt.clozeHtml,
+            questionIds: pt.questionIds || []
+          };
+        });
+        POLITICS_CHAPTERS.push({
+          id: kpChId,
+          code: 'onepage-kp-' + cfg.slug,
+          number: 4000 + pIdx + 1,
+          name: '一页纸背诵 - 知识点 - ' + cfg.kpShort,
+          short: cfg.kpShort,
+          total: kpItems.length,
+          cols: 5,
+          wb: '一页纸背诵',
+          subj: '知识点',
+          category: 'politics',
+          labels: kpLabels,
+          questions: kpItems
+        });
+
+        // 收集并按真题/模拟题原始出现顺序去重，单选在前多选在后稳定排列
+        var seenQ = Object.create(null);
+        var singles = [];
+        var multis = [];
+        pts.forEach(function (pt) {
+          (pt.questionIds || []).forEach(function (qid) {
+            if (seenQ[qid]) return;
+            var qObj = opQMap[qid];
+            if (!qObj) return;
+            seenQ[qid] = true;
+            if (qObj.type === 'multi') multis.push(qObj);
+            else singles.push(qObj);
+          });
+        });
+        var mergedQs = singles.concat(multis);
+        if (mergedQs.length) {
+          var qChId = 'pol_onepage_q_' + cfg.slug;
+          var qLabels = buildPoliticsLabels({ questions: mergedQs });
+          mergedQs.forEach(function (qObj, qi) {
+            if (!qIndexMap[qObj.id]) qIndexMap[qObj.id] = [];
+            qIndexMap[qObj.id].push({ chId: qChId, idx: qi });
+          });
+          POLITICS_CHAPTERS.push({
+            id: qChId,
+            code: 'onepage-q-' + cfg.slug,
+            number: 4010 + pIdx + 1,
+            name: '一页纸背诵 - 关联题目 - ' + cfg.qShort + '（共' + mergedQs.length + '题）',
+            short: cfg.qShort + '（共' + mergedQs.length + '题）',
+            total: mergedQs.length,
+            cols: 5,
+            wb: '一页纸背诵',
+            subj: '关联题目',
+            category: 'politics',
+            labels: qLabels,
+            questions: mergedQs
+          });
+        }
+      });
+
+      if (typeof window !== 'undefined') {
+        window.POLITICS_ONEPAGE_CHAPTER_INDEX = {
+          kp: kpIndexMap,
+          q: qIndexMap
+        };
+      }
+    }
+
     if (typeof window !== 'undefined') {
       window.POLITICS_CHAPTERS = POLITICS_CHAPTERS;
     }
@@ -665,26 +765,30 @@
     SUBJECTS.push({
       id: 'politics',
       name: '考研政治',
-      desc: '27肖1000 · 历年真题 · 27模拟卷（含肖八） · 肖秀荣时政190题 智能题库（单选/多选 · 独立批改 · 显示解析 · 五级掌握度 · 错题攻坚）',
+      desc: '27肖1000 · 历年真题 · 27模拟卷（含肖八） · 肖秀荣时政190题 · 一页纸背诵 智能题库',
       storageSuffix: 'pol',
       analyticsGroup: 'politics',
       initChapterId: POLITICS_CHAPTERS.length > 0 ? POLITICS_CHAPTERS[0].id : '',
       navCols: 5,
-      partOrder: ['单选题', '多选题'],
+      partOrder: ['知识点', '单选题', '多选题'],
       wbOrder: [
         { wb: '27肖1000', label: '27肖1000' },
         { wb: '历年真题', label: '历年真题' },
         { wb: '27模拟卷', label: '27模拟卷' },
-        { wb: '肖秀荣时政190题', label: '肖秀荣时政190题' }
+        { wb: '肖秀荣时政190题', label: '肖秀荣时政190题' },
+        { wb: '一页纸背诵', label: '一页纸背诵' }
       ],
       subjOrder: [
         '马原', '毛中特', '新思想', '史纲', '思修',
         '历年真题',
         '肖秀荣八套卷', '徐涛十套卷', '腿姐八套卷', '米鹏六套卷', '新东方五套卷', '余峰六套卷',
-        '肖秀荣时政190题'
+        '肖秀荣时政190题',
+        '知识点', '关联题目'
       ],
       classifyLabel: function (label) {
-        return String(label).startsWith('多') ? '多选题' : '单选题';
+        var s = String(label || '');
+        if (s.startsWith('知')) return '知识点';
+        return s.startsWith('多') ? '多选题' : '单选题';
       },
       getImgPath: function () {
         return '';

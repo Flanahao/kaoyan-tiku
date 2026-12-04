@@ -142,8 +142,7 @@ def test_politics_shizheng190_e2e():
         assert nav_btns.nth(45).text_content().strip() == '单46'
 
         mock_panel = page.locator('#politicsMockExamPanel')
-        assert mock_panel.is_visible(), '#politicsMockExamPanel should be visible'
-        assert '满分 46分' in mock_panel.text_content(), f'Unexpected mock panel text: {mock_panel.text_content()}'
+        assert not mock_panel.is_visible(), '#politicsMockExamPanel should be hidden outside 27模拟卷'
 
         # Q1 verification + grading + analysis
         stem1 = page.locator('#questionTextCard .q-stem').text_content()
@@ -201,7 +200,7 @@ def test_politics_shizheng190_e2e():
         assert nav_btns.count() == 50
         assert nav_btns.nth(0).text_content().strip() == '多1'
         assert nav_btns.nth(49).text_content().strip() == '多50'
-        assert '满分 100分' in mock_panel.text_content()
+        assert not mock_panel.is_visible()
 
         assert '庆祝中国共产党' in page.locator('#questionTextCard .q-stem').text_content()
         nav_btns.nth(15).click()  # Multi Q16
@@ -226,7 +225,7 @@ def test_politics_shizheng190_e2e():
         assert nav_btns.count() == 47
         assert nav_btns.nth(0).text_content().strip() == '多101'
         assert nav_btns.nth(46).text_content().strip() == '多147'
-        assert '满分 94分' in mock_panel.text_content()
+        assert not mock_panel.is_visible()
 
         # Q147 (last question, 0-indexed 46)
         nav_btns.nth(46).click()

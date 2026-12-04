@@ -1,0 +1,836 @@
+{
+  "pol_mock_mock27_xxr_1": {
+    "单1": [
+      "assets/politics/xiao8-daya/set1/q01_1.webp"
+    ],
+    "单2": [
+      "assets/politics/xiao8-daya/set1/q02_1.webp"
+    ],
+    "单3": [
+      "assets/politics/xiao8-daya/set1/q03_1.webp",
+      "assets/politics/xiao8-daya/set1/q03_2.webp",
+      "assets/politics/xiao8-daya/set1/q03_3.webp",
+      "assets/politics/xiao8-daya/set1/q03_4.webp",
+      "assets/politics/xiao8-daya/set1/q03_5.webp"
+    ],
+    "单4": [
+      "assets/politics/xiao8-daya/set1/q04_1.webp"
+    ],
+    "单5": [
+      "assets/politics/xiao8-daya/set1/q05_1.webp"
+    ],
+    "单6": [
+      "assets/politics/xiao8-daya/set1/q06_1.webp"
+    ],
+    "单7": [
+      "assets/politics/xiao8-daya/set1/q07_1.webp"
+    ],
+    "单8": [
+      "assets/politics/xiao8-daya/set1/q08_1.webp"
+    ],
+    "单9": [
+      "assets/politics/xiao8-daya/set1/q09_1.webp"
+    ],
+    "单10": [
+      "assets/politics/xiao8-daya/set1/q10_1.webp"
+    ],
+    "单11": [
+      "assets/politics/xiao8-daya/set1/q11_1.webp",
+      "assets/politics/xiao8-daya/set1/q11_2.webp"
+    ],
+    "单12": [
+      "assets/politics/xiao8-daya/set1/q12_1.webp"
+    ],
+    "单13": [
+      "assets/politics/xiao8-daya/set1/q13_1.webp"
+    ],
+    "单14": [
+      "assets/politics/xiao8-daya/set1/q14_1.webp"
+    ],
+    "单15": [
+      "assets/politics/xiao8-daya/set1/q15_1.webp"
+    ],
+    "单16": [
+      "assets/politics/xiao8-daya/set1/q16_1.webp"
+    ],
+    "多17": [
+      "assets/politics/xiao8-daya/set1/q17_1.webp"
+    ],
+    "多18": [
+      "assets/politics/xiao8-daya/set1/q18_1.webp"
+    ],
+    "多19": [
+      "assets/politics/xiao8-daya/set1/q19_1.webp",
+      "assets/politics/xiao8-daya/set1/q19_2.webp",
+      "assets/politics/xiao8-daya/set1/q19_3.webp"
+    ],
+    "多20": [
+      "assets/politics/xiao8-daya/set1/q20_1.webp"
+    ],
+    "多21": [
+      "assets/politics/xiao8-daya/set1/q21_1.webp"
+    ],
+    "多22": [
+      "assets/politics/xiao8-daya/set1/q22_1.webp"
+    ],
+    "多23": [
+      "assets/politics/xiao8-daya/set1/q23_1.webp"
+    ],
+    "多24": [
+      "assets/politics/xiao8-daya/set1/q24_1.webp"
+    ],
+    "多25": [
+      "assets/politics/xiao8-daya/set1/q25_1.webp"
+    ],
+    "多26": [
+      "assets/politics/xiao8-daya/set1/q26_1.webp"
+    ],
+    "多27": [
+      "assets/politics/xiao8-daya/set1/q27_1.webp",
+      "assets/politics/xiao8-daya/set1/q27_2.webp"
+    ],
+    "多28": [
+      "assets/politics/xiao8-daya/set1/q28_1.webp",
+      "assets/politics/xiao8-daya/set1/q28_2.webp"
+    ],
+    "多29": [
+      "assets/politics/xiao8-daya/set1/q29_1.webp"
+    ],
+    "多30": [
+      "assets/politics/xiao8-daya/set1/q30_1.webp"
+    ],
+    "多31": [
+      "assets/politics/xiao8-daya/set1/q31_1.webp"
+    ],
+    "多32": [
+      "assets/politics/xiao8-daya/set1/q32_1.webp"
+    ],
+    "多33": [
+      "assets/politics/xiao8-daya/set1/q33_1.webp"
+    ]
+  },
+  "pol_mock_mock27_xxr_2": {
+    "单1": [
+      "assets/politics/xiao8-daya/set2/q01_1.webp",
+      "assets/politics/xiao8-daya/set2/q01_2.webp"
+    ],
+    "单2": [
+      "assets/politics/xiao8-daya/set2/q02_1.webp"
+    ],
+    "单3": [
+      "assets/politics/xiao8-daya/set2/q03_1.webp"
+    ],
+    "单4": [
+      "assets/politics/xiao8-daya/set2/q04_1.webp"
+    ],
+    "单5": [
+      "assets/politics/xiao8-daya/set2/q05_1.webp"
+    ],
+    "单6": [
+      "assets/politics/xiao8-daya/set2/q06_1.webp"
+    ],
+    "单7": [
+      "assets/politics/xiao8-daya/set2/q07_1.webp"
+    ],
+    "单8": [
+      "assets/politics/xiao8-daya/set2/q08_1.webp"
+    ],
+    "单9": [
+      "assets/politics/xiao8-daya/set2/q09_1.webp"
+    ],
+    "单10": [
+      "assets/politics/xiao8-daya/set2/q10_1.webp"
+    ],
+    "单11": [
+      "assets/politics/xiao8-daya/set2/q11_1.webp"
+    ],
+    "单12": [
+      "assets/politics/xiao8-daya/set2/q12_1.webp",
+      "assets/politics/xiao8-daya/set2/q12_2.webp",
+      "assets/politics/xiao8-daya/set2/q12_3.webp"
+    ],
+    "单13": [
+      "assets/politics/xiao8-daya/set2/q13_1.webp"
+    ],
+    "单14": [
+      "assets/politics/xiao8-daya/set2/q14_1.webp"
+    ],
+    "单15": [
+      "assets/politics/xiao8-daya/set2/q15_1.webp"
+    ],
+    "单16": [
+      "assets/politics/xiao8-daya/set2/q16_1.webp"
+    ],
+    "多17": [
+      "assets/politics/xiao8-daya/set2/q17_1.webp"
+    ],
+    "多18": [
+      "assets/politics/xiao8-daya/set2/q18_1.webp"
+    ],
+    "多19": [
+      "assets/politics/xiao8-daya/set2/q19_1.webp"
+    ],
+    "多20": [
+      "assets/politics/xiao8-daya/set2/q20_1.webp"
+    ],
+    "多21": [
+      "assets/politics/xiao8-daya/set2/q21_1.webp"
+    ],
+    "多22": [
+      "assets/politics/xiao8-daya/set2/q22_1.webp"
+    ],
+    "多23": [
+      "assets/politics/xiao8-daya/set2/q23_1.webp"
+    ],
+    "多24": [
+      "assets/politics/xiao8-daya/set2/q24_1.webp"
+    ],
+    "多25": [
+      "assets/politics/xiao8-daya/set2/q25_1.webp"
+    ],
+    "多26": [
+      "assets/politics/xiao8-daya/set2/q26_1.webp"
+    ],
+    "多27": [
+      "assets/politics/xiao8-daya/set2/q27_1.webp"
+    ],
+    "多28": [
+      "assets/politics/xiao8-daya/set2/q28_1.webp"
+    ],
+    "多29": [
+      "assets/politics/xiao8-daya/set2/q29_1.webp"
+    ],
+    "多30": [
+      "assets/politics/xiao8-daya/set2/q30_1.webp"
+    ],
+    "多31": [
+      "assets/politics/xiao8-daya/set2/q31_1.webp"
+    ],
+    "多32": [
+      "assets/politics/xiao8-daya/set2/q32_1.webp"
+    ],
+    "多33": [
+      "assets/politics/xiao8-daya/set2/q33_1.webp"
+    ]
+  },
+  "pol_mock_mock27_xxr_3": {
+    "单1": [
+      "assets/politics/xiao8-daya/set3/q01_1.webp",
+      "assets/politics/xiao8-daya/set3/q01_2.webp"
+    ],
+    "单2": [
+      "assets/politics/xiao8-daya/set3/q02_1.webp"
+    ],
+    "单3": [
+      "assets/politics/xiao8-daya/set3/q03_1.webp"
+    ],
+    "单4": [
+      "assets/politics/xiao8-daya/set3/q04_1.webp",
+      "assets/politics/xiao8-daya/set3/q04_2.webp"
+    ],
+    "单5": [
+      "assets/politics/xiao8-daya/set3/q05_1.webp"
+    ],
+    "单6": [
+      "assets/politics/xiao8-daya/set3/q06_1.webp"
+    ],
+    "单7": [
+      "assets/politics/xiao8-daya/set3/q07_1.webp"
+    ],
+    "单8": [
+      "assets/politics/xiao8-daya/set3/q08_1.webp"
+    ],
+    "单9": [
+      "assets/politics/xiao8-daya/set3/q09_1.webp"
+    ],
+    "单10": [
+      "assets/politics/xiao8-daya/set3/q10_1.webp"
+    ],
+    "单11": [
+      "assets/politics/xiao8-daya/set3/q11_1.webp"
+    ],
+    "单12": [
+      "assets/politics/xiao8-daya/set3/q12_1.webp"
+    ],
+    "单13": [
+      "assets/politics/xiao8-daya/set3/q13_1.webp"
+    ],
+    "单14": [
+      "assets/politics/xiao8-daya/set3/q14_1.webp"
+    ],
+    "单15": [
+      "assets/politics/xiao8-daya/set3/q15_1.webp"
+    ],
+    "单16": [
+      "assets/politics/xiao8-daya/set3/q16_1.webp"
+    ],
+    "多17": [
+      "assets/politics/xiao8-daya/set3/q17_1.webp"
+    ],
+    "多18": [
+      "assets/politics/xiao8-daya/set3/q18_1.webp"
+    ],
+    "多19": [
+      "assets/politics/xiao8-daya/set3/q19_1.webp"
+    ],
+    "多20": [
+      "assets/politics/xiao8-daya/set3/q20_1.webp"
+    ],
+    "多21": [
+      "assets/politics/xiao8-daya/set3/q21_1.webp"
+    ],
+    "多22": [
+      "assets/politics/xiao8-daya/set3/q22_1.webp"
+    ],
+    "多23": [
+      "assets/politics/xiao8-daya/set3/q23_1.webp"
+    ],
+    "多24": [
+      "assets/politics/xiao8-daya/set3/q24_1.webp"
+    ],
+    "多25": [
+      "assets/politics/xiao8-daya/set3/q25_1.webp"
+    ],
+    "多26": [
+      "assets/politics/xiao8-daya/set3/q26_1.webp"
+    ],
+    "多27": [
+      "assets/politics/xiao8-daya/set3/q27_1.webp"
+    ],
+    "多28": [
+      "assets/politics/xiao8-daya/set3/q28_1.webp"
+    ],
+    "多29": [
+      "assets/politics/xiao8-daya/set3/q29_1.webp"
+    ],
+    "多30": [
+      "assets/politics/xiao8-daya/set3/q30_1.webp"
+    ],
+    "多31": [
+      "assets/politics/xiao8-daya/set3/q31_1.webp"
+    ],
+    "多32": [
+      "assets/politics/xiao8-daya/set3/q32_1.webp"
+    ],
+    "多33": [
+      "assets/politics/xiao8-daya/set3/q33_1.webp"
+    ]
+  },
+  "pol_mock_mock27_xxr_4": {
+    "单1": [
+      "assets/politics/xiao8-daya/set4/q01_1.webp"
+    ],
+    "单2": [
+      "assets/politics/xiao8-daya/set4/q02_1.webp"
+    ],
+    "单3": [
+      "assets/politics/xiao8-daya/set4/q03_1.webp"
+    ],
+    "单4": [
+      "assets/politics/xiao8-daya/set4/q04_1.webp"
+    ],
+    "单5": [
+      "assets/politics/xiao8-daya/set4/q05_1.webp"
+    ],
+    "单6": [
+      "assets/politics/xiao8-daya/set4/q06_1.webp"
+    ],
+    "单7": [
+      "assets/politics/xiao8-daya/set4/q07_1.webp"
+    ],
+    "单8": [
+      "assets/politics/xiao8-daya/set4/q08_1.webp"
+    ],
+    "单9": [
+      "assets/politics/xiao8-daya/set4/q09_1.webp"
+    ],
+    "单10": [
+      "assets/politics/xiao8-daya/set4/q10_1.webp"
+    ],
+    "单11": [
+      "assets/politics/xiao8-daya/set4/q11_1.webp"
+    ],
+    "单12": [
+      "assets/politics/xiao8-daya/set4/q12_1.webp",
+      "assets/politics/xiao8-daya/set4/q12_2.webp"
+    ],
+    "单13": [
+      "assets/politics/xiao8-daya/set4/q13_1.webp"
+    ],
+    "单14": [
+      "assets/politics/xiao8-daya/set4/q14_1.webp"
+    ],
+    "单15": [
+      "assets/politics/xiao8-daya/set4/q15_1.webp"
+    ],
+    "单16": [
+      "assets/politics/xiao8-daya/set4/q16_1.webp"
+    ],
+    "多17": [
+      "assets/politics/xiao8-daya/set4/q17_1.webp"
+    ],
+    "多18": [
+      "assets/politics/xiao8-daya/set4/q18_1.webp"
+    ],
+    "多19": [
+      "assets/politics/xiao8-daya/set4/q19_1.webp",
+      "assets/politics/xiao8-daya/set4/q19_2.webp"
+    ],
+    "多20": [
+      "assets/politics/xiao8-daya/set4/q20_1.webp"
+    ],
+    "多21": [
+      "assets/politics/xiao8-daya/set4/q21_1.webp"
+    ],
+    "多22": [
+      "assets/politics/xiao8-daya/set4/q22_1.webp"
+    ],
+    "多23": [
+      "assets/politics/xiao8-daya/set4/q23_1.webp"
+    ],
+    "多24": [
+      "assets/politics/xiao8-daya/set4/q24_1.webp"
+    ],
+    "多25": [
+      "assets/politics/xiao8-daya/set4/q25_1.webp"
+    ],
+    "多26": [
+      "assets/politics/xiao8-daya/set4/q26_1.webp"
+    ],
+    "多27": [
+      "assets/politics/xiao8-daya/set4/q27_1.webp"
+    ],
+    "多28": [
+      "assets/politics/xiao8-daya/set4/q28_1.webp",
+      "assets/politics/xiao8-daya/set4/q28_2.webp"
+    ],
+    "多29": [
+      "assets/politics/xiao8-daya/set4/q29_1.webp"
+    ],
+    "多30": [
+      "assets/politics/xiao8-daya/set4/q30_1.webp"
+    ],
+    "多31": [
+      "assets/politics/xiao8-daya/set4/q31_1.webp"
+    ],
+    "多32": [
+      "assets/politics/xiao8-daya/set4/q32_1.webp"
+    ],
+    "多33": [
+      "assets/politics/xiao8-daya/set4/q33_1.webp"
+    ]
+  },
+  "pol_mock_mock27_xxr_5": {
+    "单1": [
+      "assets/politics/xiao8-daya/set5/q01_1.webp",
+      "assets/politics/xiao8-daya/set5/q01_2.webp"
+    ],
+    "单2": [
+      "assets/politics/xiao8-daya/set5/q02_1.webp"
+    ],
+    "单3": [
+      "assets/politics/xiao8-daya/set5/q03_1.webp"
+    ],
+    "单4": [
+      "assets/politics/xiao8-daya/set5/q04_1.webp"
+    ],
+    "单5": [
+      "assets/politics/xiao8-daya/set5/q05_1.webp"
+    ],
+    "单6": [
+      "assets/politics/xiao8-daya/set5/q06_1.webp",
+      "assets/politics/xiao8-daya/set5/q06_2.webp"
+    ],
+    "单7": [
+      "assets/politics/xiao8-daya/set5/q07_1.webp"
+    ],
+    "单8": [
+      "assets/politics/xiao8-daya/set5/q08_1.webp"
+    ],
+    "单9": [
+      "assets/politics/xiao8-daya/set5/q09_1.webp"
+    ],
+    "单10": [
+      "assets/politics/xiao8-daya/set5/q10_1.webp"
+    ],
+    "单11": [
+      "assets/politics/xiao8-daya/set5/q11_1.webp"
+    ],
+    "单12": [
+      "assets/politics/xiao8-daya/set5/q12_1.webp"
+    ],
+    "单13": [
+      "assets/politics/xiao8-daya/set5/q13_1.webp"
+    ],
+    "单14": [
+      "assets/politics/xiao8-daya/set5/q14_1.webp"
+    ],
+    "单15": [
+      "assets/politics/xiao8-daya/set5/q15_1.webp"
+    ],
+    "单16": [
+      "assets/politics/xiao8-daya/set5/q16_1.webp"
+    ],
+    "多17": [
+      "assets/politics/xiao8-daya/set5/q17_1.webp"
+    ],
+    "多18": [
+      "assets/politics/xiao8-daya/set5/q18_1.webp"
+    ],
+    "多19": [
+      "assets/politics/xiao8-daya/set5/q19_1.webp"
+    ],
+    "多20": [
+      "assets/politics/xiao8-daya/set5/q20_1.webp"
+    ],
+    "多21": [
+      "assets/politics/xiao8-daya/set5/q21_1.webp"
+    ],
+    "多22": [
+      "assets/politics/xiao8-daya/set5/q22_1.webp"
+    ],
+    "多23": [
+      "assets/politics/xiao8-daya/set5/q23_1.webp"
+    ],
+    "多24": [
+      "assets/politics/xiao8-daya/set5/q24_1.webp"
+    ],
+    "多25": [
+      "assets/politics/xiao8-daya/set5/q25_1.webp"
+    ],
+    "多26": [
+      "assets/politics/xiao8-daya/set5/q26_1.webp"
+    ],
+    "多27": [
+      "assets/politics/xiao8-daya/set5/q27_1.webp"
+    ],
+    "多28": [
+      "assets/politics/xiao8-daya/set5/q28_1.webp"
+    ],
+    "多29": [
+      "assets/politics/xiao8-daya/set5/q29_1.webp"
+    ],
+    "多30": [
+      "assets/politics/xiao8-daya/set5/q30_1.webp"
+    ],
+    "多31": [
+      "assets/politics/xiao8-daya/set5/q31_1.webp"
+    ],
+    "多32": [
+      "assets/politics/xiao8-daya/set5/q32_1.webp"
+    ],
+    "多33": [
+      "assets/politics/xiao8-daya/set5/q33_1.webp"
+    ]
+  },
+  "pol_mock_mock27_xxr_6": {
+    "单1": [
+      "assets/politics/xiao8-daya/set6/q01_1.webp"
+    ],
+    "单2": [
+      "assets/politics/xiao8-daya/set6/q02_1.webp"
+    ],
+    "单3": [
+      "assets/politics/xiao8-daya/set6/q03_1.webp"
+    ],
+    "单4": [
+      "assets/politics/xiao8-daya/set6/q04_1.webp"
+    ],
+    "单5": [
+      "assets/politics/xiao8-daya/set6/q05_1.webp",
+      "assets/politics/xiao8-daya/set6/q05_2.webp"
+    ],
+    "单6": [
+      "assets/politics/xiao8-daya/set6/q06_1.webp"
+    ],
+    "单7": [
+      "assets/politics/xiao8-daya/set6/q07_1.webp"
+    ],
+    "单8": [
+      "assets/politics/xiao8-daya/set6/q08_1.webp"
+    ],
+    "单9": [
+      "assets/politics/xiao8-daya/set6/q09_1.webp",
+      "assets/politics/xiao8-daya/set6/q09_2.webp"
+    ],
+    "单10": [
+      "assets/politics/xiao8-daya/set6/q10_1.webp"
+    ],
+    "单11": [
+      "assets/politics/xiao8-daya/set6/q11_1.webp"
+    ],
+    "单12": [
+      "assets/politics/xiao8-daya/set6/q12_1.webp"
+    ],
+    "单13": [
+      "assets/politics/xiao8-daya/set6/q13_1.webp"
+    ],
+    "单14": [
+      "assets/politics/xiao8-daya/set6/q14_1.webp"
+    ],
+    "单15": [
+      "assets/politics/xiao8-daya/set6/q15_1.webp"
+    ],
+    "单16": [
+      "assets/politics/xiao8-daya/set6/q16_1.webp"
+    ],
+    "多17": [
+      "assets/politics/xiao8-daya/set6/q17_1.webp"
+    ],
+    "多18": [
+      "assets/politics/xiao8-daya/set6/q18_1.webp"
+    ],
+    "多19": [
+      "assets/politics/xiao8-daya/set6/q19_1.webp"
+    ],
+    "多20": [
+      "assets/politics/xiao8-daya/set6/q20_1.webp"
+    ],
+    "多21": [
+      "assets/politics/xiao8-daya/set6/q21_1.webp"
+    ],
+    "多22": [
+      "assets/politics/xiao8-daya/set6/q22_1.webp"
+    ],
+    "多23": [
+      "assets/politics/xiao8-daya/set6/q23_1.webp"
+    ],
+    "多24": [
+      "assets/politics/xiao8-daya/set6/q24_1.webp"
+    ],
+    "多25": [
+      "assets/politics/xiao8-daya/set6/q25_1.webp"
+    ],
+    "多26": [
+      "assets/politics/xiao8-daya/set6/q26_1.webp"
+    ],
+    "多27": [
+      "assets/politics/xiao8-daya/set6/q27_1.webp"
+    ],
+    "多28": [
+      "assets/politics/xiao8-daya/set6/q28_1.webp"
+    ],
+    "多29": [
+      "assets/politics/xiao8-daya/set6/q29_1.webp"
+    ],
+    "多30": [
+      "assets/politics/xiao8-daya/set6/q30_1.webp"
+    ],
+    "多31": [
+      "assets/politics/xiao8-daya/set6/q31_1.webp"
+    ],
+    "多32": [
+      "assets/politics/xiao8-daya/set6/q32_1.webp"
+    ],
+    "多33": [
+      "assets/politics/xiao8-daya/set6/q33_1.webp"
+    ]
+  },
+  "pol_mock_mock27_xxr_7": {
+    "单1": [
+      "assets/politics/xiao8-daya/set7/q01_1.webp"
+    ],
+    "单2": [
+      "assets/politics/xiao8-daya/set7/q02_1.webp"
+    ],
+    "单3": [
+      "assets/politics/xiao8-daya/set7/q03_1.webp"
+    ],
+    "单4": [
+      "assets/politics/xiao8-daya/set7/q04_1.webp"
+    ],
+    "单5": [
+      "assets/politics/xiao8-daya/set7/q05_1.webp"
+    ],
+    "单6": [
+      "assets/politics/xiao8-daya/set7/q06_1.webp",
+      "assets/politics/xiao8-daya/set7/q06_2.webp",
+      "assets/politics/xiao8-daya/set7/q06_3.webp"
+    ],
+    "单7": [
+      "assets/politics/xiao8-daya/set7/q07_1.webp"
+    ],
+    "单8": [
+      "assets/politics/xiao8-daya/set7/q08_1.webp"
+    ],
+    "单9": [
+      "assets/politics/xiao8-daya/set7/q09_1.webp"
+    ],
+    "单10": [
+      "assets/politics/xiao8-daya/set7/q10_1.webp"
+    ],
+    "单11": [
+      "assets/politics/xiao8-daya/set7/q11_1.webp"
+    ],
+    "单12": [
+      "assets/politics/xiao8-daya/set7/q12_1.webp"
+    ],
+    "单13": [
+      "assets/politics/xiao8-daya/set7/q13_1.webp"
+    ],
+    "单14": [
+      "assets/politics/xiao8-daya/set7/q14_1.webp"
+    ],
+    "单15": [
+      "assets/politics/xiao8-daya/set7/q15_1.webp"
+    ],
+    "单16": [
+      "assets/politics/xiao8-daya/set7/q16_1.webp"
+    ],
+    "多17": [
+      "assets/politics/xiao8-daya/set7/q17_1.webp"
+    ],
+    "多18": [
+      "assets/politics/xiao8-daya/set7/q18_1.webp"
+    ],
+    "多19": [
+      "assets/politics/xiao8-daya/set7/q19_1.webp"
+    ],
+    "多20": [
+      "assets/politics/xiao8-daya/set7/q20_1.webp"
+    ],
+    "多21": [
+      "assets/politics/xiao8-daya/set7/q21_1.webp"
+    ],
+    "多22": [
+      "assets/politics/xiao8-daya/set7/q22_1.webp"
+    ],
+    "多23": [
+      "assets/politics/xiao8-daya/set7/q23_1.webp"
+    ],
+    "多24": [
+      "assets/politics/xiao8-daya/set7/q24_1.webp"
+    ],
+    "多25": [
+      "assets/politics/xiao8-daya/set7/q25_1.webp"
+    ],
+    "多26": [
+      "assets/politics/xiao8-daya/set7/q26_1.webp"
+    ],
+    "多27": [
+      "assets/politics/xiao8-daya/set7/q27_1.webp"
+    ],
+    "多28": [
+      "assets/politics/xiao8-daya/set7/q28_1.webp"
+    ],
+    "多29": [
+      "assets/politics/xiao8-daya/set7/q29_1.webp"
+    ],
+    "多30": [
+      "assets/politics/xiao8-daya/set7/q30_1.webp"
+    ],
+    "多31": [
+      "assets/politics/xiao8-daya/set7/q31_1.webp"
+    ],
+    "多32": [
+      "assets/politics/xiao8-daya/set7/q32_1.webp"
+    ],
+    "多33": [
+      "assets/politics/xiao8-daya/set7/q33_1.webp"
+    ]
+  },
+  "pol_mock_mock27_xxr_8": {
+    "单1": [
+      "assets/politics/xiao8-daya/set8/q01_1.webp"
+    ],
+    "单2": [
+      "assets/politics/xiao8-daya/set8/q02_1.webp"
+    ],
+    "单3": [
+      "assets/politics/xiao8-daya/set8/q03_1.webp"
+    ],
+    "单4": [
+      "assets/politics/xiao8-daya/set8/q04_1.webp"
+    ],
+    "单5": [
+      "assets/politics/xiao8-daya/set8/q05_1.webp"
+    ],
+    "单6": [
+      "assets/politics/xiao8-daya/set8/q06_1.webp",
+      "assets/politics/xiao8-daya/set8/q06_2.webp",
+      "assets/politics/xiao8-daya/set8/q06_3.webp"
+    ],
+    "单7": [
+      "assets/politics/xiao8-daya/set8/q07_1.webp"
+    ],
+    "单8": [
+      "assets/politics/xiao8-daya/set8/q08_1.webp"
+    ],
+    "单9": [
+      "assets/politics/xiao8-daya/set8/q09_1.webp"
+    ],
+    "单10": [
+      "assets/politics/xiao8-daya/set8/q10_1.webp"
+    ],
+    "单11": [
+      "assets/politics/xiao8-daya/set8/q11_1.webp"
+    ],
+    "单12": [
+      "assets/politics/xiao8-daya/set8/q12_1.webp"
+    ],
+    "单13": [
+      "assets/politics/xiao8-daya/set8/q13_1.webp"
+    ],
+    "单14": [
+      "assets/politics/xiao8-daya/set8/q14_1.webp"
+    ],
+    "单15": [
+      "assets/politics/xiao8-daya/set8/q15_1.webp"
+    ],
+    "单16": [
+      "assets/politics/xiao8-daya/set8/q16_1.webp"
+    ],
+    "多17": [
+      "assets/politics/xiao8-daya/set8/q17_1.webp"
+    ],
+    "多18": [
+      "assets/politics/xiao8-daya/set8/q18_1.webp",
+      "assets/politics/xiao8-daya/set8/q18_2.webp"
+    ],
+    "多19": [
+      "assets/politics/xiao8-daya/set8/q19_1.webp"
+    ],
+    "多20": [
+      "assets/politics/xiao8-daya/set8/q20_1.webp"
+    ],
+    "多21": [
+      "assets/politics/xiao8-daya/set8/q21_1.webp"
+    ],
+    "多22": [
+      "assets/politics/xiao8-daya/set8/q22_1.webp"
+    ],
+    "多23": [
+      "assets/politics/xiao8-daya/set8/q23_1.webp"
+    ],
+    "多24": [
+      "assets/politics/xiao8-daya/set8/q24_1.webp"
+    ],
+    "多25": [
+      "assets/politics/xiao8-daya/set8/q25_1.webp"
+    ],
+    "多26": [
+      "assets/politics/xiao8-daya/set8/q26_1.webp"
+    ],
+    "多27": [
+      "assets/politics/xiao8-daya/set8/q27_1.webp"
+    ],
+    "多28": [
+      "assets/politics/xiao8-daya/set8/q28_1.webp"
+    ],
+    "多29": [
+      "assets/politics/xiao8-daya/set8/q29_1.webp"
+    ],
+    "多30": [
+      "assets/politics/xiao8-daya/set8/q30_1.webp"
+    ],
+    "多31": [
+      "assets/politics/xiao8-daya/set8/q31_1.webp"
+    ],
+    "多32": [
+      "assets/politics/xiao8-daya/set8/q32_1.webp"
+    ],
+    "多33": [
+      "assets/politics/xiao8-daya/set8/q33_1.webp"
+    ]
+  }
+}

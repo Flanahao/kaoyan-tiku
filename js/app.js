@@ -1431,6 +1431,10 @@
     }
 
     function renderExamEntry() {
+      var reciteQuick = document.getElementById('btnPoliticsReciteQuick');
+      if (reciteQuick) {
+        reciteQuick.style.display = (getWorkbenchView() === 'practice' && !reviewSession && curSubjectId === 'politics') ? 'inline-flex' : 'none';
+      }
       var form = document.getElementById('examEntry');
       if (!form) return;
       var chapter = getChapter();
@@ -3272,54 +3276,36 @@
         }
       }
 
-      // 自动从 labels 推断分区（连续同类别归为一个 partition）
-      // 合并章节用 partOfIdx(i)：1000题 段独立成「1000题」分区，不并入「例题/习题」
-      var parts = []; // [{label, startIdx, endIdx}]
-      var curPart = null;
+      // 按类别聚合分区（同一类别只渲染一个分区标题，兼容单选/多选交替章节如毛中特导论、第四章等）
       var partOrder = getPartOrder(); // 当前科目分区顺序
-      for (var i = 0; i < labels.length; i++) {
-        var cat = partOfIdx(i);
-        if (!curPart || curPart.label !== cat) {
-          if (curPart) curPart.endIdx = i;
-          curPart = { label: cat, startIdx: i, endIdx: -1 };
-          parts.push(curPart);
-        }
-      }
-      if (curPart) curPart.endIdx = labels.length;
-
-      // 按 partOrder 排序渲染
-      parts.sort(function(a, b) {
-        return partOrder.indexOf(a.label) - partOrder.indexOf(b.label);
-      });
-      // 补全 partOrder 中缺失的分区（如无例题则显示"无"）
+      var partBuckets = Object.create(null);
+      var orderedCats = [];
       partOrder.forEach(function(po) {
-        if (!parts.some(function(p) { return p.label === po; })) {
-          parts.push({ label: po, startIdx: -1, endIdx: -1 });
+        partBuckets[po] = [];
+        orderedCats.push(po);
+      });
+      ch.subGroups.forEach(function(g) {
+        var cat = partOfIdx(g.startIdx);
+        if (!partBuckets[cat]) {
+          partBuckets[cat] = [];
+          orderedCats.push(cat);
+        }
+        // 筛选时只渲染真正命中的题组；不要保留空白题号格，
+        // 否则右侧导航会看起来没有跟随左侧状态实时变化。
+        var matched = isAllFilterActive() || groupVisibleIndices(g, filteredSet).length > 0;
+        if (matched) {
+          partBuckets[cat].push(g);
         }
       });
-      parts.sort(function(a, b) {
-        return partOrder.indexOf(a.label) - partOrder.indexOf(b.label);
-      });
 
-      parts.forEach(function(part) {
-        // 收集该分区的 subGroups
-        var secGroups = [];
-        ch.subGroups.forEach(function(g) {
-          // 筛选时只渲染真正命中的题组；不要保留空白题号格，
-          // 否则右侧导航会看起来没有跟随左侧状态实时变化。
-          var matched = isAllFilterActive() || groupVisibleIndices(g, filteredSet).length > 0;
-          if (matched && g.startIdx >= part.startIdx && g.startIdx < part.endIdx) {
-            secGroups.push(g);
-          }
-        });
-
-        // 该分区无题则跳过（如36讲无习题、某些章节无例题）
-        if (secGroups.length === 0) return;
+      orderedCats.forEach(function(partLabel) {
+        var secGroups = partBuckets[partLabel];
+        if (!secGroups || secGroups.length === 0) return;
 
         // 分区标题
         var secTitle = document.createElement('div');
         secTitle.className = 'section-header';
-        secTitle.textContent = part.label;
+        secTitle.textContent = partLabel;
         nav.appendChild(secTitle);
 
         secGroups.forEach(function(g) {
@@ -3718,9 +3704,116 @@
         .replace(/'/g, '&#39;');
     }
 
+    function sanitizeOnePageHtml(html) {
+      var raw = String(html || '').replace(/src=(["'])embedded-image\1/g, 'src="assets/politics/onepage/shi-gang-overview.png" class="rc-overview-img"');
+      if (typeof DOMPurify !== 'undefined') {
+        return DOMPurify.sanitize(raw, { ADD_ATTR: ['role', 'tabindex', 'aria-expanded', 'alt', 'src', 'class', 'style'] });
+      }
+      return raw;
+    }
+
+    function renderPoliticsReciteKpCard(card, q, idx, ch) {
+      var kpNoStr = String(q.no || (idx + 1)).padStart(3, '0');
+      var linkedCnt = Array.isArray(q.questionIds) ? q.questionIds.length : 0;
+      var showAllCloze = false;
+      var originalMode = false;
+
+      card.innerHTML =
+        '<div class="study-recite-head">' +
+          '<div class="study-recite-meta">' +
+            '<span class="q-type-badge kp-badge">知识点</span>' +
+            '<span class="study-recite-theme">' + escapeHtml([q.part, q.theme].filter(Boolean).join(' · ')) + '</span>' +
+            '<span class="study-recite-hint">点击遮挡部分查看答案 · 第 ' + (idx + 1) + ' / ' + (ch.total || 0) + ' 个</span>' +
+          '</div>' +
+          '<div class="study-recite-actions">' +
+            '<button type="button" class="study-recite-btn" data-kp-act="reveal">全部显示</button>' +
+            '<button type="button" class="study-recite-btn" data-kp-act="orig">原版彩字</button>' +
+            '<a class="study-recite-btn is-jump" href="politics-recite.html?kp=' + encodeURIComponent(q.id || '') + '" title="打开左右分栏工作台对照背诵与刷题">分栏刷关联题 (' + linkedCnt + '题) →</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="study-recite-title-row">' +
+          '<span class="study-recite-no">知识点 ' + kpNoStr + '</span>' +
+          '<h3 class="study-recite-title">' + escapeHtml(q.prompt || '') + '</h3>' +
+        '</div>' +
+        '<div class="study-recite-body"></div>';
+
+      var bodyEl = card.querySelector('.study-recite-body');
+      var revealBtn = card.querySelector('[data-kp-act="reveal"]');
+      var origBtn = card.querySelector('[data-kp-act="orig"]');
+
+      function toggleSpan(span) {
+        var next = !span.classList.contains('is-revealed');
+        span.classList.toggle('is-revealed', next);
+        span.setAttribute('aria-expanded', next ? 'true' : 'false');
+      }
+
+      function paintBody() {
+        var html = originalMode ? (q.sourceHtml || q.clozeHtml || '') : (q.clozeHtml || q.sourceHtml || '');
+        bodyEl.innerHTML = sanitizeOnePageHtml(html);
+
+        bodyEl.querySelectorAll('.rc-cloze').forEach(function(span) {
+          span.classList.toggle('is-revealed', showAllCloze);
+          span.setAttribute('aria-expanded', showAllCloze ? 'true' : 'false');
+          span.addEventListener('click', function() { toggleSpan(span); });
+          span.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleSpan(span);
+            }
+          });
+        });
+
+        bodyEl.querySelectorAll('img').forEach(function(img) {
+          img.classList.add('rc-overview-img');
+          img.addEventListener('click', function() {
+            if (window.NotesImageStore && typeof window.NotesImageStore.openZoomModal === 'function') {
+              window.NotesImageStore.openZoomModal(img.src, img.alt || q.prompt);
+            }
+          });
+        });
+
+        if (revealBtn) {
+          revealBtn.textContent = showAllCloze ? '全部遮挡' : '全部显示';
+          revealBtn.classList.toggle('is-active', showAllCloze);
+          revealBtn.style.display = originalMode ? 'none' : '';
+        }
+        if (origBtn) {
+          origBtn.classList.toggle('is-active', originalMode);
+        }
+      }
+
+      if (revealBtn) {
+        revealBtn.addEventListener('click', function() {
+          showAllCloze = !showAllCloze;
+          bodyEl.querySelectorAll('.rc-cloze').forEach(function(span) {
+            span.classList.toggle('is-revealed', showAllCloze);
+            span.setAttribute('aria-expanded', showAllCloze ? 'true' : 'false');
+          });
+          revealBtn.textContent = showAllCloze ? '全部遮挡' : '全部显示';
+          revealBtn.classList.toggle('is-active', showAllCloze);
+        });
+      }
+
+      if (origBtn) {
+        origBtn.addEventListener('click', function() {
+          originalMode = !originalMode;
+          paintBody();
+        });
+      }
+
+      paintBody();
+      if (window.PoliticsTextHighlighter) {
+        window.PoliticsTextHighlighter.reset();
+      }
+    }
+
     function renderPoliticsQuestionCard(q, idx, ch) {
       const card = document.getElementById('questionTextCard');
       if (!card || !q) return;
+      if (q.type === 'recite_kp') {
+        renderPoliticsReciteKpCard(card, q, idx, ch);
+        return;
+      }
       const isMulti = q.type === 'multi';
       const typeBadge = isMulti
         ? '<span class="q-type-badge multi">多选题</span>'
@@ -3791,6 +3884,29 @@
     function renderPoliticsSolutionCard(q) {
       const card = document.getElementById('solutionTextCard');
       if (!card || !q) return;
+      if (q.type === 'recite_kp') {
+        var linkedCnt = Array.isArray(q.questionIds) ? q.questionIds.length : 0;
+        card.innerHTML =
+          '<div class="sol-analysis-body" style="border-top:none;padding-top:0;">' +
+            '<h4 class="sol-analysis-title">📖【一页纸原版彩色标注对照】</h4>' +
+            '<div class="sol-analysis-content study-recite-orig-source">' +
+              sanitizeOnePageHtml(q.sourceHtml || q.clozeHtml || '') +
+            '</div>' +
+            '<div class="study-recite-linked-note">' +
+              '<span>对应一页纸真题/模拟题：<strong>' + linkedCnt + '</strong> 题</span>' +
+              '<a class="study-recite-btn is-jump" href="politics-recite.html?kp=' + encodeURIComponent(q.id || '') + '">打开左右分栏同步练习 →</a>' +
+            '</div>' +
+          '</div>';
+        card.querySelectorAll('img').forEach(function(img) {
+          img.classList.add('rc-overview-img');
+          img.addEventListener('click', function() {
+            if (window.NotesImageStore && typeof window.NotesImageStore.openZoomModal === 'function') {
+              window.NotesImageStore.openZoomModal(img.src, img.alt || q.prompt);
+            }
+          });
+        });
+        return;
+      }
       const answer = q.answer || '暂缺';
       var analysisContent = typeof renderNotesMarkdown === 'function' ? renderNotesMarkdown(q.analysis || '暂无解析') : escapeHtml(q.analysis || '暂无解析');
       
@@ -4194,6 +4310,119 @@
       }, 200);
     }
 
+    // 大牙肖八解析课件自动挂载（只读展示于肖秀荣八套卷笔记区上方，不影响个人笔记与图片粘贴）
+    let presetDayaCollapsed = false;
+    function getPresetNoteImages(chId, label) {
+      const map = typeof window !== 'undefined' ? window.POLITICS_XIAO8_DAYA_NOTES : null;
+      const chMap = map && chId ? map[chId] : null;
+      const list = chMap && label ? chMap[label] : null;
+      return Array.isArray(list) ? list : [];
+    }
+    function stripOldNoteImageLines(src) {
+      return String(src || '')
+        .split(/\r?\n/)
+        .filter(function (line) {
+          return !/^\s*!\[[^\]]*\]\(noteimg:\/\/[a-zA-Z0-9_-]+\)\s*$/.test(line);
+        })
+        .join('\n')
+        .replace(/^\n+|\n+$/g, '');
+    }
+    function renderPresetNoteDaya(hasPersonalNote) {
+      const box = document.getElementById('notesPresetDaya');
+      const renderEl = document.getElementById('notesRender');
+      if (!box) return false;
+      const ch = getChapter();
+      const label = (ch && Array.isArray(ch.labels) && ch.labels[current]) ? ch.labels[current] : '';
+      const imgs = (curSubjectId === 'politics' && ch) ? getPresetNoteImages(ch.id, label) : [];
+
+      if (!imgs.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        if (renderEl) renderEl.classList.remove('is-empty-with-preset');
+        return false;
+      }
+
+      box.style.display = '';
+      box.classList.toggle('is-collapsed', presetDayaCollapsed);
+      box.innerHTML = '';
+
+      const head = document.createElement('div');
+      head.className = 'notes-preset-daya-head';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'notes-preset-daya-title';
+      titleWrap.innerHTML =
+        '<span>🎓 大牙肖八解析课件</span>' +
+        '<span class="notes-preset-daya-badge">' + imgs.length + ' 张</span>';
+      head.appendChild(titleWrap);
+
+      const actions = document.createElement('div');
+      actions.className = 'notes-preset-daya-actions';
+
+      const nk = notesKeyFor(current);
+      const personalSrc = notesData[nk] || '';
+      if (/noteimg:\/\/[a-zA-Z0-9_-]+/.test(personalSrc)) {
+        const cleanBtn = document.createElement('button');
+        cleanBtn.type = 'button';
+        cleanBtn.className = 'notes-preset-daya-btn is-clean';
+        cleanBtn.textContent = '🧹 清理旧手截';
+        cleanBtn.title = '移除本题旧手动截图，仅保留文字笔记与大牙高清课件';
+        cleanBtn.onclick = function () {
+          const cleaned = stripOldNoteImageLines(notesData[nk]);
+          if (cleaned) notesData[nk] = cleaned;
+          else delete notesData[nk];
+          saveNotes();
+          renderNotes();
+          renderNav();
+        };
+        actions.appendChild(cleanBtn);
+      }
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'notes-preset-daya-btn';
+      toggleBtn.textContent = presetDayaCollapsed ? '展开课件' : '收起课件';
+      toggleBtn.onclick = function () {
+        presetDayaCollapsed = !presetDayaCollapsed;
+        box.classList.toggle('is-collapsed', presetDayaCollapsed);
+        toggleBtn.textContent = presetDayaCollapsed ? '展开课件' : '收起课件';
+      };
+      actions.appendChild(toggleBtn);
+      head.appendChild(actions);
+      box.appendChild(head);
+
+      const grid = document.createElement('div');
+      grid.className = 'notes-preset-daya-grid';
+      imgs.forEach(function (src, i) {
+        const card = document.createElement('div');
+        card.className = 'notes-preset-daya-card';
+
+        const img = document.createElement('img');
+        img.className = 'notes-preset-daya-img';
+        img.loading = 'lazy';
+        img.src = src;
+        img.alt = (ch.short || ch.name || '肖八') + ' ' + label + ' 大牙解析 图' + (i + 1);
+        img.onclick = function () {
+          if (window.NotesImageStore && typeof window.NotesImageStore.openZoomModal === 'function') {
+            window.NotesImageStore.openZoomModal(img.src, img.alt);
+          }
+        };
+        card.appendChild(img);
+
+        if (imgs.length > 1) {
+          const cap = document.createElement('span');
+          cap.className = 'notes-preset-daya-cap';
+          cap.textContent = (i + 1) + ' / ' + imgs.length;
+          card.appendChild(cap);
+        }
+        grid.appendChild(card);
+      });
+      box.appendChild(grid);
+
+      if (renderEl) renderEl.classList.toggle('is-empty-with-preset', !hasPersonalNote);
+      return true;
+    }
+
     // 查看模式：渲染结果常驻显示在「笔记」下方
     function renderNotes() {
       const hasNote = notesData[notesKeyFor(current)];
@@ -4202,6 +4431,7 @@
       const render = document.getElementById('notesRender');
       render.style.display = '';
       renderNotesIntoElement(render, hasNote || '');
+      renderPresetNoteDaya(!!hasNote);
       document.getElementById('btnNoteEdit').style.display = '';
       const btnImg = document.getElementById('btnNoteImg');
       if (btnImg) btnImg.style.display = 'none';

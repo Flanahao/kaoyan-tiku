@@ -257,6 +257,7 @@
   function isPoliticsTextChapter(subjectId, chapter) {
     return subjectId === 'politics' &&
       chapter &&
+      chapter.wb === '27模拟卷' &&
       Array.isArray(chapter.questions) &&
       chapter.questions.length > 0;
   }

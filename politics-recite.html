@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一页纸背诵工作台 - 考研政治</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css?v=20261204recite">
+  <link rel="stylesheet" href="css/politics-grading.css?v=20261019a">
+  <link rel="stylesheet" href="css/politics-text-highlighter.css?v=20261019hl1">
+  <link rel="stylesheet" href="css/politics-choice-notes.css?v=20261019notes1">
+  <link rel="stylesheet" href="css/politics-recite.css?v=20261204recite">
+</head>
+<body class="politics-recite-page">
+  <header class="rc-topbar">
+    <div class="rc-top-left">
+      <a class="rc-nav-link" href="study.html?subject=politics" title="返回考研政治刷题工作台">← 政治刷题</a>
+      <a class="rc-nav-link is-subtle" href="index.html">首页</a>
+      <a class="rc-nav-link is-subtle" href="politics.html">知识图谱</a>
+      <div class="rc-brand">
+        <span class="rc-brand-title">一页纸背诵</span>
+        <span class="rc-brand-sub" id="rcDeckStats">100 考点 · 729 关联题</span>
+      </div>
+    </div>
+
+    <nav class="rc-subj-tabs" id="rcSubjTabs" aria-label="背诵学科筛选">
+      <button type="button" class="rc-subj-btn active" data-subj="all">全部 <span class="rc-cnt" data-subj-cnt="all">100</span></button>
+      <button type="button" class="rc-subj-btn" data-subj="马原">马原 <span class="rc-cnt" data-subj-cnt="马原">36</span></button>
+      <button type="button" class="rc-subj-btn" data-subj="史纲">史纲 <span class="rc-cnt" data-subj-cnt="史纲">58</span></button>
+      <button type="button" class="rc-subj-btn" data-subj="其他">其他 <span class="rc-cnt" data-subj-cnt="其他">6</span></button>
+    </nav>
+
+    <div class="rc-top-right">
+      <div class="rc-search-wrap">
+        <input id="rcSearchInput" class="rc-search-input" type="search" placeholder="搜知识点/序号/关联题号..." aria-label="搜索知识点">
+      </div>
+      <button type="button" class="rc-tool-btn" id="btnRcDrawer" title="展开/收起考点目录">📑 目录</button>
+      <button type="button" class="rc-tool-btn" id="btnRcDark" title="切换深色模式">🌙</button>
+    </div>
+  </header>
+
+  <section class="rc-filterbar" aria-label="掌握度筛选与统计">
+    <div class="rc-mastery-filters" id="rcMasteryFilters">
+      <button type="button" class="rc-mfilter active" data-mfilter="all">全部 <span class="rc-mf-num" data-mf="all">100</span></button>
+      <button type="button" class="rc-mfilter" data-mfilter="unmarked"><span class="rc-dot is-unmarked"></span>未背 <span class="rc-mf-num" data-mf="unmarked">100</span></button>
+      <button type="button" class="rc-mfilter" data-mfilter="proficient"><span class="rc-dot is-proficient"></span>熟练 <span class="rc-mf-num" data-mf="proficient">0</span></button>
+      <button type="button" class="rc-mfilter" data-mfilter="familiar"><span class="rc-dot is-familiar"></span>较熟练 <span class="rc-mf-num" data-mf="familiar">0</span></button>
+      <button type="button" class="rc-mfilter" data-mfilter="vague"><span class="rc-dot is-vague"></span>模糊 <span class="rc-mf-num" data-mf="vague">0</span></button>
+      <button type="button" class="rc-mfilter" data-mfilter="rusty"><span class="rc-dot is-rusty"></span>困难 <span class="rc-mf-num" data-mf="rusty">0</span></button>
+      <button type="button" class="rc-mfilter" data-mfilter="wrong"><span class="rc-dot is-wrong"></span>不会 <span class="rc-mf-num" data-mf="wrong">0</span></button>
+    </div>
+    <div class="rc-jump-group">
+      <label class="rc-jump-label" for="rcJumpInput">序号跳转</label>
+      <input id="rcJumpInput" class="rc-jump-input" type="number" min="1" max="100" placeholder="1-100">
+      <button type="button" class="rc-tool-btn is-sm" id="btnRcJump">跳转</button>
+    </div>
+  </section>
+
+  <div class="rc-shell">
+    <!-- 可折叠考点目录抽屉 -->
+    <aside class="rc-index-drawer" id="rcIndexDrawer" hidden>
+      <div class="rc-drawer-head">
+        <span>考点目录</span>
+        <button type="button" class="rc-drawer-close" id="btnRcDrawerClose" aria-label="关闭目录">✕</button>
+      </div>
+      <div class="rc-drawer-list" id="rcDrawerList"></div>
+    </aside>
+
+    <!-- 左右分栏主工作区 -->
+    <main class="rc-split-workbench">
+      <!-- 左侧：背诵卡 -->
+      <section class="rc-pane rc-left-pane" aria-label="一页纸背诵卡片">
+        <div class="rc-banner-card">
+          <div class="rc-banner-row1">
+            <div class="rc-banner-title-group">
+              <span class="rc-banner-title">选择题一页纸</span>
+              <span class="rc-theme-pill" id="rcThemeBadge">基本知识</span>
+            </div>
+            <div class="rc-banner-actions">
+              <button type="button" class="rc-pill-action" id="btnRcRevealAll" title="切换显示/遮挡本卡全部答案 (Space)">全部显示</button>
+              <button type="button" class="rc-pill-action" id="btnRcOriginalMode" title="切换原版彩色文字对照">原版彩字</button>
+            </div>
+          </div>
+          <div class="rc-progress-track">
+            <div class="rc-progress-fill" id="rcProgressFill" style="width: 0%"></div>
+          </div>
+          <div class="rc-banner-row2">
+            <span class="rc-banner-subj" id="rcCardPart">马原</span>
+            <span class="rc-banner-hint">点击遮挡部分可以查看答案</span>
+            <span class="rc-banner-counter" id="rcCardCounter">1 / 100</span>
+          </div>
+        </div>
+
+        <article class="rc-knowledge-card" id="rcKnowledgeCard">
+          <div class="rc-kp-head">
+            <div class="rc-kp-title-wrap">
+              <span class="rc-kp-no" id="rcKpNo">知识点 001</span>
+              <h1 class="rc-kp-title" id="rcKpTitle">加载中...</h1>
+            </div>
+            <button type="button" class="rc-kp-edit-btn" id="btnRcMemo" title="为本知识点添加个人记忆口诀或备注">✎ 备注</button>
+          </div>
+          <div class="rc-kp-body" id="rcKpBody"></div>
+
+          <div class="rc-kp-memo-box" id="rcKpMemoBox" hidden>
+            <textarea id="rcKpMemoInput" class="rc-kp-memo-input" placeholder="记录个人速记口诀、易混对比或补充心得..."></textarea>
+            <div class="rc-kp-memo-actions">
+              <button type="button" class="rc-tool-btn is-sm is-primary" id="btnRcMemoSave">保存备注</button>
+              <button type="button" class="rc-tool-btn is-sm" id="btnRcMemoCancel">取消</button>
+            </div>
+          </div>
+          <div class="rc-kp-memo-view" id="rcKpMemoView" hidden></div>
+        </article>
+
+        <!-- 五级掌握度底部栏（沿用主站 5 级：熟练 / 较熟练 / 模糊 / 困难 / 不会） -->
+        <footer class="rc-mastery-dock" aria-label="知识点掌握度标记">
+          <button type="button" class="rc-nav-card-btn" id="btnRcPrevCard" title="上一张卡片 (A / ←)">◀</button>
+          <div class="rc-mastery-btns" id="rcMasteryBtns">
+            <button type="button" class="gel-btn btn-status" data-rc-status="proficient"><span class="func-name">熟练</span><span class="key">Z</span></button>
+            <button type="button" class="gel-btn btn-status" data-rc-status="familiar"><span class="func-name">较熟练</span><span class="key">Z+X</span></button>
+            <button type="button" class="gel-btn btn-status" data-rc-status="vague"><span class="func-name">模糊</span><span class="key">X</span></button>
+            <button type="button" class="gel-btn btn-status" data-rc-status="rusty"><span class="func-name">困难</span><span class="key">X+C</span></button>
+            <button type="button" class="gel-btn btn-status" data-rc-status="wrong"><span class="func-name">不会</span><span class="key">C</span></button>
+          </div>
+          <button type="button" class="rc-nav-card-btn" id="btnRcNextCard" title="下一张卡片 (D / →)">▶</button>
+        </footer>
+      </section>
+
+      <!-- 右侧：对应知识点题目练习区 -->
+      <section class="rc-pane rc-right-pane" aria-label="关联题目练习">
+        <div class="rc-quiz-header">
+          <div class="rc-quiz-head-left">
+            <h2 class="rc-quiz-title">关联题目</h2>
+            <span class="rc-quiz-summary" id="rcQuizSummary">共 0 题</span>
+          </div>
+          <div class="rc-quiz-filters" id="rcQuizFilters">
+            <button type="button" class="rc-qfilter active" data-qfilter="all">全部</button>
+            <button type="button" class="rc-qfilter" data-qfilter="真题">真题</button>
+            <button type="button" class="rc-qfilter" data-qfilter="模拟题">模拟题</button>
+            <button type="button" class="rc-qfilter" data-qfilter="wrong">错题</button>
+          </div>
+          <div class="rc-quiz-step-btns">
+            <button type="button" class="rc-tool-btn is-sm" id="btnRcPrevQ">← 上一题</button>
+            <button type="button" class="rc-tool-btn is-sm" id="btnRcNextQ">下一题 →</button>
+          </div>
+        </div>
+
+        <div class="rc-qnav-pills" id="rcQNavPills"></div>
+
+        <div id="rcQuizBody" class="rc-quiz-body">
+          <div class="rc-q-mastery-bar" id="rcQMasteryBar" style="display:none" aria-label="关联题目掌握度标记">
+            <span class="rc-qm-label">本题掌握度</span>
+            <div class="rc-qm-btns" id="rcQMasteryBtns">
+              <button type="button" class="gel-btn btn-status" data-rc-qstatus="proficient"><span class="func-name">熟练</span></button>
+              <button type="button" class="gel-btn btn-status" data-rc-qstatus="familiar"><span class="func-name">较熟练</span></button>
+              <button type="button" class="gel-btn btn-status" data-rc-qstatus="vague"><span class="func-name">模糊</span></button>
+              <button type="button" class="gel-btn btn-status" data-rc-qstatus="rusty"><span class="func-name">困难</span></button>
+              <button type="button" class="gel-btn btn-status" data-rc-qstatus="wrong"><span class="func-name">不会</span></button>
+            </div>
+          </div>
+          <div id="questionTextCard" class="question-text-card" style="display:none"></div>
+          <div class="rc-sol-bar" id="rcSolBar" style="display:none">
+            <button type="button" id="btnRcToggleSol" class="gel-btn btn-toggle"><span class="func-name">显示解析</span><span class="key">Alt+Space</span></button>
+          </div>
+          <div id="solutionTextCard" class="solution-text-card" style="display:none"></div>
+          <div class="rc-quiz-empty" id="rcQuizEmpty" hidden></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="lib/dompurify/purify.min.js"></script>
+  <script src="js/notes-image-paste.js?v=20261117a"></script>
+  <script src="js/politics-grading.js?v=20261019a"></script>
+  <script src="js/politics-text-highlighter.js?v=20261129il"></script>
+  <script src="js/politics-choice-notes.js?v=20261019notes1"></script>
+  <script src="js/politics-onepage-data.js?v=20261204recite"></script>
+  <script src="js/politics-recite.js?v=20261204recite"></script>
+</body>
+</html>

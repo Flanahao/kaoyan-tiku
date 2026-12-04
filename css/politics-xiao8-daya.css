@@ -1,0 +1,185 @@
+/* 大牙肖八解析课件自动挂载于肖秀荣八套卷笔记区上方 */
+.notes-preset-daya {
+  margin-bottom: 10px;
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(248, 250, 255, 0.96), rgba(243, 247, 254, 0.96));
+  padding: 10px 12px;
+}
+
+.notes-preset-daya-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notes-preset-daya-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e40af;
+}
+
+.notes-preset-daya-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.1);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.notes-preset-daya-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notes-preset-daya-btn {
+  padding: 3px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  background: #fff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.notes-preset-daya-btn:hover {
+  background: #eff6ff;
+  border-color: #2563eb;
+}
+
+.notes-preset-daya-btn.is-clean {
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #b45309;
+  background: #fffbeb;
+}
+
+.notes-preset-daya-btn.is-clean:hover {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+.notes-preset-daya-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.notes-preset-daya.is-collapsed .notes-preset-daya-grid {
+  display: none;
+}
+
+.notes-preset-daya-card {
+  position: relative;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.notes-preset-daya-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+}
+
+.notes-preset-daya-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  background: #ffffff;
+  cursor: zoom-in;
+}
+
+.notes-preset-daya-cap {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.notes-render.is-empty-with-preset {
+  display: none !important;
+}
+
+body.dark-mode .notes-preset-daya {
+  background: linear-gradient(180deg, rgba(24, 34, 56, 0.92), rgba(20, 29, 48, 0.92));
+  border-color: rgba(96, 165, 250, 0.28);
+}
+
+body.dark-mode .notes-preset-daya-title {
+  color: #93c5fd;
+}
+
+body.dark-mode .notes-preset-daya-badge {
+  color: #bfdbfe;
+  background: rgba(59, 130, 246, 0.22);
+}
+
+body.dark-mode .notes-preset-daya-btn {
+  background: #1e293b;
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+body.dark-mode .notes-preset-daya-btn:hover {
+  background: #273549;
+}
+
+body.dark-mode .notes-preset-daya-btn.is-clean {
+  background: rgba(180, 83, 9, 0.2);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+body.dark-mode .notes-preset-daya-card {
+  border-color: rgba(148, 163, 184, 0.24);
+  background: #0f172a;
+}
+
+/* 刷题页顶部一页纸背诵快捷按钮 */
+.politics-recite-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  color: #b45309;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.politics-recite-quick-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.18);
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+}
+
+body.dark-mode .politics-recite-quick-btn {
+  background: rgba(180, 83, 9, 0.22);
+  border-color: rgba(251, 191, 36, 0.38);
+  color: #fcd34d;
+}
